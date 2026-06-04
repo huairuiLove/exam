@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.ExamQuestionController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <children>
+               <FlowPane prefHeight="40" prefWidth="500">
+                   <children>
+                       <Label text="考试">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin>
+                       </Label>
+                       <ComboBox fx:id="examComboBox" prefWidth="200">
+                           <FlowPane.margin><Insets bottom="5" left="2" right="10" top="5"/></FlowPane.margin>
+                       </ComboBox>
+                       <Button mnemonicParsing="false" onAction="#onLoadExamButtonClick" text="加载考试题目">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onAddQuestionButtonClick" text="添加题目">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onDeleteQuestionButtonClick" text="移除题目">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                   </children>
+               </FlowPane>
+           </children>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+      <SplitPane dividerPositions="0.5, 0.5">
+        <items>
+            <VBox spacing="5">
+                <padding><Insets bottom="5" left="5" right="5" top="5"/></padding>
+                <Label text="考试题目列表" style="-fx-font-weight:bold;"/>
+                <TableView fx:id="dataTableView" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="orderNumColumn" prefWidth="50" text="序号"/>
+                        <TableColumn fx:id="typeNameColumn" prefWidth="70" text="题型"/>
+                        <TableColumn fx:id="contentColumn" prefWidth="200" text="题目内容"/>
+                        <TableColumn fx:id="scoreColumn" prefWidth="60" text="分值"/>
+                    </columns>
+                </TableView>
+            </VBox>
+            <VBox spacing="5">
+                <padding><Insets bottom="5" left="5" right="5" top="5"/></padding>
+                <HBox spacing="5">
+                    <Label text="可选题目"/>
+                    <Button mnemonicParsing="false" onAction="#onQueryAvButtonClick" text="查询"/>
+                </HBox>
+                <TableView fx:id="availableTableView" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="avQuestionColumn" prefWidth="250" text="题目内容"/>
+                    </columns>
+                </TableView>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints halignment="RIGHT" prefWidth="50"/>
+                        <ColumnConstraints hgrow="SOMETIMES" prefWidth="100"/>
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints prefHeight="30"/>
+                    </rowConstraints>
+                    <children>
+                        <Label text="分值" GridPane.rowIndex="0"/>
+                        <TextField fx:id="scoreField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    </children>
+                </GridPane>
+            </VBox>
+        </items>
+      </SplitPane>
+   </center>
+</BorderPane>

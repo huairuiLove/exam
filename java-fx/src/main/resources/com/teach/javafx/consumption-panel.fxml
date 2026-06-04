@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.ConsumptionController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <FlowPane prefHeight="40" prefWidth="200">
+               <Button onAction="#onAddButtonClick" text="添加"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button onAction="#onDeleteButtonClick" text="删除"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+           </FlowPane>
+           <Pane HBox.hgrow="ALWAYS"/>
+           <FlowPane alignment="TOP_RIGHT" prefHeight="40" prefWidth="300">
+               <Label text="搜索"><FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin></Label>
+               <TextField fx:id="searchTextField" prefWidth="150"><FlowPane.margin><Insets bottom="5" left="2" right="5" top="5"/></FlowPane.margin></TextField>
+               <Button onAction="#onQueryButtonClick" text="查询"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+           </FlowPane>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+      <SplitPane dividerPositions="0.6, 0.4">
+        <items>
+            <TableView fx:id="dataTableView">
+                <columns>
+                    <TableColumn fx:id="studentNumColumn" prefWidth="90" text="学号"/>
+                    <TableColumn fx:id="studentNameColumn" prefWidth="80" text="姓名"/>
+                    <TableColumn fx:id="itemColumn" prefWidth="120" text="消费项目"/>
+                    <TableColumn fx:id="amountColumn" prefWidth="70" text="金额"/>
+                    <TableColumn fx:id="consumeDateColumn" prefWidth="90" text="日期"/>
+                    <TableColumn fx:id="categoryColumn" prefWidth="80" text="类别"/>
+                </columns>
+            </TableView>
+            <VBox alignment="TOP_CENTER" spacing="10">
+                <padding><Insets bottom="15" left="15" right="15" top="15"/></padding>
+                <Label text="消费记录" style="-fx-font-size:14px;-fx-font-weight:bold;"/>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints halignment="RIGHT" prefWidth="60"/>
+                        <ColumnConstraints hgrow="SOMETIMES" prefWidth="180"/>
+                    </columnConstraints>
+                    <children>
+                        <Label text="项目" GridPane.rowIndex="0"/>
+                        <TextField fx:id="itemField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="金额" GridPane.rowIndex="1"/>
+                        <TextField fx:id="amountField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="日期" GridPane.rowIndex="2"/>
+                        <TextField fx:id="consumeDateField" promptText="yyyy-MM-dd" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="类别" GridPane.rowIndex="3"/>
+                        <ComboBox fx:id="categoryComboBox" prefWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label text="备注" GridPane.rowIndex="4"/>
+                        <TextField fx:id="noteField" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    </children>
+                </GridPane>
+                <Button onAction="#onSaveButtonClick" text="保存"/>
+            </VBox>
+        </items>
+      </SplitPane>
+   </center>
+</BorderPane>

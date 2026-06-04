@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane styleClass="statistics-panel" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.teach.javafx.controller.SystemSummaryController">
+    
+    <top>
+        <VBox styleClass="statistics-header" spacing="10">
+            <padding><Insets top="15" bottom="10" left="20" right="20"/></padding>
+            
+            <Label text="📊 数据统计与可视化" styleClass="panel-title">
+                <font><Font size="20"/></font>
+            </Label>
+            
+            <!-- 查询条件区域 -->
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label text="考试：" styleClass="query-label"/>
+                <ComboBox fx:id="examSelectComboBox" prefWidth="180" promptText="全部考试"/>
+                
+                <Label text="班级：" styleClass="query-label"/>
+                <ComboBox fx:id="classSelectComboBox" prefWidth="150" promptText="全部班级"/>
+                
+                <Label text="日期范围：" styleClass="query-label"/>
+                <DatePicker fx:id="startDatePicker" prefWidth="130" promptText="开始日期"/>
+                <Label text="至"/>
+                <DatePicker fx:id="endDatePicker" prefWidth="130" promptText="结束日期"/>
+                
+                <Pane HBox.hgrow="ALWAYS"/>
+                
+                <Button text="🔍 查询" styleClass="query-button" onAction="#onQueryButtonClick"/>
+                <Button text="🔄 刷新" styleClass="refresh-button" onAction="#onRefreshButtonClick"/>
+                <Button text="📤 导出报表" styleClass="export-button" onAction="#onExportButtonClick"/>
+            </HBox>
+        </VBox>
+    </top>
+    
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="statistics-scroll-pane">
+            <VBox spacing="20" styleClass="statistics-content">
+                <padding><Insets top="10" bottom="20" left="20" right="20"/></padding>
+                
+                <!-- 统计卡片区域 -->
+                <HBox spacing="20" alignment="CENTER" styleClass="stats-cards-container">
+                    <!-- 学生总数 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="👥" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="totalStudentsLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="学生总数" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 考试科目 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="📚" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="totalSubjectsLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="考试科目" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 考试场次 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="📝" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="totalExamsLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="考试场次" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 成绩记录 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="📋" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="totalScoresLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="成绩记录" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 平均成绩 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="📈" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="avgScoreLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="平均成绩" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 及格率 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="160" prefHeight="100">
+                        <Label text="✅" styleClass="stat-icon">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label fx:id="passRateLabel" text="--" styleClass="stat-value">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="及格率" styleClass="stat-label"/>
+                    </VBox>
+                </HBox>
+                
+                <!-- 图表区域 -->
+                <HBox spacing="20" styleClass="charts-container">
+                    <!-- 成绩分布饼图 -->
+                    <VBox styleClass="chart-card" HBox.hgrow="ALWAYS">
+                        <Label text="📊 成绩分布统计" styleClass="chart-title">
+                            <font><Font size="16"/></font>
+                        </Label>
+                        <PieChart fx:id="scorePieChart" styleClass="pie-chart"/>
+                    </VBox>
+                    
+                    <!-- 班级成绩对比柱状图 -->
+                    <VBox styleClass="chart-card" HBox.hgrow="ALWAYS">
+                        <Label text="📊 各班级平均成绩对比" styleClass="chart-title">
+                            <font><Font size="16"/></font>
+                        </Label>
+                        <BarChart fx:id="classBarChart" styleClass="bar-chart" minHeight="250">
+                            <xAxis>
+                                <CategoryAxis label="班级" styleClass="axis-label"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis label="平均成绩" styleClass="axis-label"/>
+                            </yAxis>
+                        </BarChart>
+                    </VBox>
+                </HBox>
+                
+                <!-- 成绩趋势图 -->
+                <VBox styleClass="chart-card" prefHeight="280">
+                    <Label text="📈 成绩趋势分析" styleClass="chart-title">
+                        <font><Font size="16"/></font>
+                    </Label>
+                    <LineChart fx:id="trendLineChart" styleClass="line-chart" minHeight="220">
+                        <xAxis>
+                            <CategoryAxis label="月份" styleClass="axis-label"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="平均成绩" styleClass="axis-label"/>
+                        </yAxis>
+                    </LineChart>
+                </VBox>
+                
+                <!-- 班级统计表格 -->
+                <VBox styleClass="table-card" spacing="10">
+                    <Label text="📋 班级成绩统计明细" styleClass="chart-title">
+                        <font><Font size="16"/></font>
+                    </Label>
+                    
+                    <TableView fx:id="statisticsTableView" styleClass="statistics-table" minHeight="200">
+                        <columns>
+                            <TableColumn text="班级" prefWidth="180">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="总人数" prefWidth="80">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="平均分" prefWidth="80">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="及格率" prefWidth="100">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="最高分" prefWidth="80">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="最低分" prefWidth="80">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="操作" prefWidth="120">
+                                <cellValueFactory>
+                                    <MapValueFactory/>
+                                </cellValueFactory>
+                            </TableColumn>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

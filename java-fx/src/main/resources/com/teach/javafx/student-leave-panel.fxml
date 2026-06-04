@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.StudentLeaveController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <FlowPane prefHeight="40" prefWidth="350">
+               <Button onAction="#onApplyButtonClick" text="申请请假"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button onAction="#onApproveButtonClick" text="批准"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button onAction="#onRejectButtonClick" text="拒绝"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button onAction="#onDeleteButtonClick" text="删除"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+           </FlowPane>
+           <Pane HBox.hgrow="ALWAYS"/>
+           <FlowPane alignment="TOP_RIGHT" prefHeight="40" prefWidth="350">
+               <Label text="状态"><FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin></Label>
+               <ComboBox fx:id="stateComboBox" prefWidth="90"><FlowPane.margin><Insets bottom="5" left="2" right="5" top="5"/></FlowPane.margin></ComboBox>
+               <Label text="搜索"><FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin></Label>
+               <TextField fx:id="searchTextField" prefWidth="100"><FlowPane.margin><Insets bottom="5" left="2" right="5" top="5"/></FlowPane.margin></TextField>
+               <Button onAction="#onQueryButtonClick" text="查询"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+           </FlowPane>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+      <SplitPane dividerPositions="0.6, 0.4">
+        <items>
+            <TableView fx:id="dataTableView">
+                <columns>
+                    <TableColumn fx:id="studentNumColumn" prefWidth="90" text="学号"/>
+                    <TableColumn fx:id="studentNameColumn" prefWidth="80" text="姓名"/>
+                    <TableColumn fx:id="startDateColumn" prefWidth="90" text="开始日期"/>
+                    <TableColumn fx:id="endDateColumn" prefWidth="90" text="结束日期"/>
+                    <TableColumn fx:id="stateColumn" prefWidth="70" text="状态"/>
+                    <TableColumn fx:id="applyTimeColumn" prefWidth="130" text="申请时间"/>
+                </columns>
+            </TableView>
+            <VBox alignment="TOP_CENTER" spacing="10">
+                <padding><Insets bottom="15" left="15" right="15" top="15"/></padding>
+                <Label text="请假申请" style="-fx-font-size:14px;-fx-font-weight:bold;"/>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints halignment="RIGHT" prefWidth="70"/>
+                        <ColumnConstraints hgrow="SOMETIMES" prefWidth="180"/>
+                    </columnConstraints>
+                    <children>
+                        <Label text="开始日期" GridPane.rowIndex="0"/>
+                        <TextField fx:id="startDateField" promptText="yyyy-MM-dd" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="结束日期" GridPane.rowIndex="1"/>
+                        <TextField fx:id="endDateField" promptText="yyyy-MM-dd" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="请假原因" GridPane.rowIndex="2"/>
+                        <TextArea fx:id="reasonArea" prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    </children>
+                </GridPane>
+                <Button onAction="#onSaveButtonClick" text="提交申请"/>
+            </VBox>
+        </items>
+      </SplitPane>
+   </center>
+</BorderPane>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.text.Font?>
+
+
+<BorderPane styleClass="main-frame" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.teach.javafx.controller.base.MainFrameController">
+    
+    <!-- 顶部区域：Logo + 标题 + 用户信息 -->
+    <top>
+        <VBox styleClass="main-header">
+            <!-- 主导航栏 -->
+            <MenuBar fx:id="menuBar" styleClass="main-menubar">
+                <menus>
+                    <Menu text="📁 文件">
+                        <MenuItem text="🏠 首页" onAction="#showWelcome"/>
+                        <MenuItem text="🔄 刷新" onAction="#doRefresh"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="👤 个人中心" onAction="#showProfile"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="🚪 退出登录" onAction="#onLogoutMenuClick"/>
+                    </Menu>
+                    <Menu text="✏️ 编辑">
+                        <MenuItem text="➕ 新建" onAction="#doNewCommand"/>
+                        <MenuItem text="💾 保存" onAction="#doSaveCommand"/>
+                        <MenuItem text="🗑️ 删除" onAction="#doDeleteCommand"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="📤 导出" onAction="#doExportCommand"/>
+                        <MenuItem text="📥 导入" onAction="#doImportCommand"/>
+                    </Menu>
+                    <Menu text="📊 统计">
+                        <MenuItem text="📈 数据概览" onAction="#showStatistics"/>
+                        <MenuItem text="📉 成绩分析" onAction="#showScoreAnalysis"/>
+                    </Menu>
+                    <Menu text="⚙️ 系统">
+                        <MenuItem text="👥 用户管理" onAction="#showUserManagement"/>
+                        <MenuItem text="🔑 权限设置" onAction="#showPermissionManagement"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="ℹ️ 关于系统" onAction="#showAbout"/>
+                    </Menu>
+                    <Menu text="❓ 帮助">
+                        <MenuItem text="📖 使用手册" onAction="#showHelp"/>
+                        <MenuItem text="🔧 常见问题" onAction="#showFAQ"/>
+                    </Menu>
+                </menus>
+            </MenuBar>
+            
+            <!-- Logo区域 -->
+            <HBox styleClass="logo-area" alignment="CENTER_LEFT" spacing="15">
+                <padding><Insets top="10" bottom="10" left="20" right="20"/></padding>
+                
+                <!-- Logo图标区域 -->
+                <VBox alignment="CENTER" styleClass="logo-container">
+                    <Label text="📝" styleClass="logo-icon-label">
+                        <font><Font size="36"/></font>
+                    </Label>
+                </VBox>
+                
+                <!-- 标题区域 -->
+                <VBox alignment="CENTER_LEFT" spacing="2">
+                    <Label text="考试管理系统" styleClass="system-title">
+                        <font><Font size="24"/></font>
+                    </Label>
+                    <Label text="EXAMINATION MANAGEMENT SYSTEM" styleClass="system-subtitle">
+                        <font><Font size="10"/></font>
+                    </Label>
+                </VBox>
+                
+                <Pane HBox.hgrow="ALWAYS"/>
+                
+                <!-- 用户信息区域 -->
+                <HBox alignment="CENTER" spacing="15" styleClass="user-info-area">
+                    <!-- 当前用户 -->
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label text="👤" styleClass="icon-label"/>
+                        <Label fx:id="currentUserLabel" text="管理员" styleClass="user-name-label"/>
+                    </HBox>
+                    
+                    <!-- 用户角色 -->
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label text="🎭" styleClass="icon-label"/>
+                        <Label fx:id="currentRoleLabel" text="系统管理员" styleClass="role-label"/>
+                    </HBox>
+                    
+                    <!-- 当前时间 -->
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label text="🕐" styleClass="icon-label"/>
+                        <Label fx:id="currentTimeLabel" text="2024-01-01 00:00:00" styleClass="time-label"/>
+                    </HBox>
+                    
+                    <!-- 消息通知 -->
+                    <Button text="🔔" styleClass="notification-btn" onAction="#showNotifications"/>
+                </HBox>
+            </HBox>
+            
+            <!-- 快捷操作栏 -->
+            <HBox styleClass="quick-actions" alignment="CENTER_LEFT" spacing="10">
+                <padding><Insets top="5" bottom="5" left="20"/></padding>
+                <Button text="📝 快速录入成绩" styleClass="quick-action-btn" onAction="#quickScoreEntry"/>
+                <Button text="📋 查看考试安排" styleClass="quick-action-btn" onAction="#quickExamSchedule"/>
+                <Button text="📊 导出统计报表" styleClass="quick-action-btn" onAction="#exportReport"/>
+            </HBox>
+        </VBox>
+    </top>
+    
+    <!-- 左侧区域：功能菜单树 -->
+    <left>
+        <VBox styleClass="main-tree-container">
+            <padding><Insets top="10"/></padding>
+            
+            <!-- 功能菜单标题 -->
+            <HBox styleClass="menu-header" alignment="CENTER_LEFT" spacing="10">
+                <padding><Insets top="5" bottom="5" left="15"/></padding>
+                <Label text="📋" styleClass="menu-icon"/>
+                <Label text="功能菜单" styleClass="menu-title">
+                    <font><Font size="14"/></font>
+                </Label>
+            </HBox>
+            
+            <!-- 菜单树 -->
+            <TreeView fx:id="menuTree" VBox.vgrow="ALWAYS" styleClass="menu-tree-view"/>
+            
+            <!-- 系统信息 -->
+            <VBox styleClass="system-info" alignment="CENTER">
+                <padding><Insets top="10" bottom="10"/></padding>
+                <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="divider"/>
+                <Label text="🏢 山东大学 软件学院" styleClass="info-text"/>
+                <Label text="👥 第二组成员" styleClass="info-text"/>
+                <Label text="📅 2024年春季学期" styleClass="info-text"/>
+                <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="divider"/>
+            </VBox>
+        </VBox>
+    </left>
+    
+    <!-- 中间区域：主工作区 -->
+    <center>
+        <TabPane fx:id="contentTabPane" styleClass="main-tabpane" tabClosingPolicy="ALL_TABS" BorderPane.alignment="CENTER">
+            <!-- 欢迎页面会动态添加 -->
+        </TabPane>
+    </center>
+    
+    <!-- 底部区域：状态栏 -->
+    <bottom>
+        <VBox styleClass="main-footer">
+            <!-- 分隔线 -->
+            <Separator styleClass="footer-separator"/>
+            
+            <HBox styleClass="main-statusbar" alignment="CENTER_LEFT" spacing="20">
+                <padding><Insets top="3" bottom="3" left="15" right="15"/></padding>
+                
+                <!-- 连接状态 -->
+                <HBox alignment="CENTER" spacing="5">
+                    <Label text="📡" styleClass="status-icon"/>
+                    <Label text="已连接" styleClass="status-text"/>
+                </HBox>
+                
+                <Separator orientation="VERTICAL" styleClass="vertical-separator"/>
+                
+                <!-- 服务器信息 -->
+                <HBox alignment="CENTER" spacing="5">
+                    <Label text="🖥️" styleClass="status-icon"/>
+                    <Label fx:id="systemPrompt" text="服务器：localhost:22222" styleClass="status-text"/>
+                </HBox>
+                
+                <Separator orientation="VERTICAL" styleClass="vertical-separator"/>
+                
+                <!-- 数据库信息 -->
+                <HBox alignment="CENTER" spacing="5">
+                    <Label text="🗄️" styleClass="status-icon"/>
+                    <Label text="数据库：java_1_02" styleClass="status-text"/>
+                </HBox>
+                
+                <Pane HBox.hgrow="ALWAYS"/>
+                
+                <!-- 版本信息 -->
+                <Label text="考试管理系统 v1.0 | 2024 Edition" styleClass="version-label">
+                    <font><Font size="11"/></font>
+                </Label>
+                
+                <Separator orientation="VERTICAL" styleClass="vertical-separator"/>
+                
+                <!-- 版权信息 -->
+                <HBox alignment="CENTER" spacing="5">
+                    <Label text="©" styleClass="copyright-icon"/>
+                    <Label text="山东大学 软件学院 版权所有" styleClass="copyright-label">
+                        <font><Font size="11"/></font>
+                    </Label>
+                </HBox>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>
+

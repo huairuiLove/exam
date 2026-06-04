@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.paint.Color?>
+
+<BorderPane styleClass="login-root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.teach.javafx.controller.base.LoginController">
+    
+    <center>
+        <HBox alignment="CENTER" styleClass="login-container" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+            
+            <!-- 左侧装饰区域 -->
+            <VBox styleClass="login-left-panel" alignment="CENTER" prefWidth="400">
+                <VBox alignment="CENTER" spacing="30">
+                    <!-- Logo -->
+                    <Label text="🎓" styleClass="login-logo">
+                        <font><Font size="80"/></font>
+                    </Label>
+                    
+                    <!-- 系统名称 -->
+                    <Label text="考试管理系统" styleClass="login-system-name">
+                        <font><Font size="36"/></font>
+                    </Label>
+                    
+                    <!-- 系统英文名 -->
+                    <Label text="EXAMINATION MANAGEMENT SYSTEM" styleClass="login-system-en">
+                        <font><Font size="12"/></font>
+                    </Label>
+                    
+                    <!-- 口号 -->
+                    <Label text="高效 · 便捷 · 智能" styleClass="login-slogan">
+                        <font><Font size="16"/></font>
+                    </Label>
+                    
+                    <!-- 学校信息 -->
+                    <VBox alignment="CENTER" spacing="5" styleClass="school-info">
+                        <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="login-divider"/>
+                        <Label text="山东大学 软件学院" styleClass="login-school"/>
+                        <Label text="第二组 课程设计作品" styleClass="login-team"/>
+                        <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="login-divider"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+            
+            <!-- 右侧登录表单区域 -->
+            <VBox styleClass="login-right-panel" alignment="CENTER" HBox.hgrow="ALWAYS">
+                <VBox spacing="25" alignment="CENTER" styleClass="login-form-container">
+                    <padding><Insets top="40" bottom="40" left="50" right="50"/></padding>
+                    
+                    <!-- 欢迎文字 -->
+                    <VBox alignment="CENTER" spacing="10">
+                        <Label text="欢迎回来" styleClass="login-welcome-title">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="请输入您的账号信息登录系统" styleClass="login-welcome-subtitle">
+                            <font><Font size="13"/></font>
+                        </Label>
+                    </VBox>
+                    
+                    <!-- 用户名输入框 -->
+                    <VBox spacing="8" prefWidth="320">
+                        <Label text="用户名 / 学号" styleClass="input-label"/>
+                        <TextField fx:id="usernameField" styleClass="login-text-field" promptText="请输入用户名或学号" maxWidth="320"/>
+                    </VBox>
+                    
+                    <!-- 密码输入框 -->
+                    <VBox spacing="8" prefWidth="320">
+                        <Label text="密码" styleClass="input-label"/>
+                        <PasswordField fx:id="passwordField" styleClass="login-text-field" promptText="请输入密码" maxWidth="320"/>
+                    </VBox>
+                    
+                    <!-- 记住我选项 -->
+                    <HBox spacing="20" alignment="CENTER_LEFT" prefWidth="320">
+                        <CheckBox fx:id="rememberMeCheckBox" text="记住我" styleClass="login-checkbox"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Hyperlink text="忘记密码？" styleClass="login-hyperlink"/>
+                    </HBox>
+                    
+                    <!-- 登录按钮 -->
+                    <Button text="登 录" styleClass="login-button" onAction="#onLoginButtonClick" prefWidth="320" prefHeight="45">
+                        <font><Font size="18"/></font>
+                    </Button>
+                    
+                    <!-- 提示信息 -->
+                    <VBox alignment="CENTER" spacing="5">
+                        <Label text="提示：初始账号为admin，密码为123456" styleClass="login-tip">
+                            <font><Font size="11"/></font>
+                        </Label>
+                        <Label text="教师账号teacher，密码123456 | 学生账号student，密码123456" styleClass="login-tip">
+                            <font><Font size="11"/></font>
+                        </Label>
+                    </VBox>
+                </VBox>
+            </VBox>
+            
+        </HBox>
+    </center>
+    
+    <!-- 底部版权信息 -->
+    <bottom>
+        <HBox alignment="CENTER" styleClass="login-footer">
+            <padding><Insets top="10" bottom="10"/></padding>
+            <Label text="© 2024 山东大学 软件学院 版权所有 | 考试管理系统 v1.0" styleClass="login-copyright">
+                <font><Font size="11"/></font>
+            </Label>
+        </HBox>
+    </bottom>
+</BorderPane>
+

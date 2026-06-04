@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.ExamRegistrationController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <children>
+               <FlowPane prefHeight="40" prefWidth="700">
+                   <children>
+                       <Label text="考试">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin>
+                       </Label>
+                       <ComboBox fx:id="examComboBox" prefWidth="180">
+                           <FlowPane.margin><Insets bottom="5" left="2" right="10" top="5"/></FlowPane.margin>
+                       </ComboBox>
+                       <Label text="考场安排">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin>
+                       </Label>
+                       <ComboBox fx:id="planComboBox" prefWidth="220">
+                           <FlowPane.margin><Insets bottom="5" left="2" right="10" top="5"/></FlowPane.margin>
+                       </ComboBox>
+                       <Label text="状态">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin>
+                       </Label>
+                       <ComboBox fx:id="stateComboBox" prefWidth="100">
+                           <FlowPane.margin><Insets bottom="5" left="2" right="10" top="5"/></FlowPane.margin>
+                       </ComboBox>
+                       <TextField fx:id="searchTextField" prefWidth="120">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </TextField>
+                       <Button mnemonicParsing="false" onAction="#onQueryButtonClick" text="查询">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onRegisterButtonClick" text="报名">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onApproveButtonClick" text="审核通过">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onRejectButtonClick" text="审核拒绝">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onCancelButtonClick" text="取消报名">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                   </children>
+               </FlowPane>
+           </children>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+       <VBox spacing="5">
+           <padding><Insets bottom="10" left="10" right="10" top="10"/></padding>
+           <TableView fx:id="dataTableView" VBox.vgrow="ALWAYS">
+               <columns>
+                   <TableColumn fx:id="studentNumColumn" prefWidth="100" text="学号"/>
+                   <TableColumn fx:id="studentNameColumn" prefWidth="80" text="姓名"/>
+                   <TableColumn fx:id="classNameColumn" prefWidth="80" text="班级"/>
+                   <TableColumn fx:id="examNameColumn" prefWidth="150" text="考试"/>
+                   <TableColumn fx:id="roomNameColumn" prefWidth="100" text="考场"/>
+                   <TableColumn fx:id="seatNumColumn" prefWidth="60" text="座位号"/>
+                   <TableColumn fx:id="stateColumn" prefWidth="80" text="状态"/>
+                   <TableColumn fx:id="registerTimeColumn" prefWidth="120" text="报名时间"/>
+               </columns>
+           </TableView>
+       </VBox>
+   </center>
+</BorderPane>

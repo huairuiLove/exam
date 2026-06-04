@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane styleClass="welcome-panel" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.teach.javafx.controller.WelcomeController">
+    
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="welcome-scroll-pane">
+            <VBox spacing="25" styleClass="welcome-content">
+                <padding><Insets top="20" bottom="20" left="25" right="25"/></padding>
+                
+                <!-- 欢迎横幅 -->
+                <HBox alignment="CENTER" styleClass="welcome-banner">
+                    <VBox alignment="CENTER" spacing="10">
+                        <Label text="🎓 欢迎使用考试管理系统" styleClass="welcome-title">
+                            <font><Font size="28"/></font>
+                        </Label>
+                        <Label text="EXAMINATION MANAGEMENT SYSTEM" styleClass="welcome-subtitle">
+                            <font><Font size="14"/></font>
+                        </Label>
+                        <Label fx:id="welcomeMessage" text="您好，管理员！今天是学习的好日子。" styleClass="welcome-message">
+                            <font><Font size="13"/></font>
+                        </Label>
+                    </VBox>
+                </HBox>
+                
+                <!-- 统计卡片区域 -->
+                <HBox spacing="20" alignment="CENTER" styleClass="stats-card-container">
+                    <!-- 学生总数卡片 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="180" prefHeight="120">
+                        <Label text="👥" styleClass="stat-icon">
+                            <font><Font size="36"/></font>
+                        </Label>
+                        <Label fx:id="studentCount" text="0" styleClass="stat-value">
+                            <font><Font size="32"/></font>
+                        </Label>
+                        <Label text="学生总数" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 考试科目卡片 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="180" prefHeight="120">
+                        <Label text="📚" styleClass="stat-icon">
+                            <font><Font size="36"/></font>
+                        </Label>
+                        <Label fx:id="subjectCount" text="0" styleClass="stat-value">
+                            <font><Font size="32"/></font>
+                        </Label>
+                        <Label text="考试科目" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 进行中考试卡片 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="180" prefHeight="120">
+                        <Label text="📝" styleClass="stat-icon">
+                            <font><Font size="36"/></font>
+                        </Label>
+                        <Label fx:id="examCount" text="0" styleClass="stat-value">
+                            <font><Font size="32"/></font>
+                        </Label>
+                        <Label text="进行中考试" styleClass="stat-label"/>
+                    </VBox>
+                    
+                    <!-- 今日报名卡片 -->
+                    <VBox styleClass="stat-card" alignment="CENTER" prefWidth="180" prefHeight="120">
+                        <Label text="📋" styleClass="stat-icon">
+                            <font><Font size="36"/></font>
+                        </Label>
+                        <Label fx:id="registrationCount" text="0" styleClass="stat-value">
+                            <font><Font size="32"/></font>
+                        </Label>
+                        <Label text="今日报名" styleClass="stat-label"/>
+                    </VBox>
+                </HBox>
+                
+                <!-- 功能入口区域 -->
+                <VBox spacing="15">
+                    <Label text="⚡ 快捷功能" styleClass="section-title">
+                        <font><Font size="18"/></font>
+                    </Label>
+                    
+                    <HBox spacing="15" alignment="CENTER" styleClass="quick-entry-container">
+                        <!-- 成绩录入 -->
+                        <VBox styleClass="quick-entry-card" alignment="CENTER" onMouseClicked="#onScoreEntryClick">
+                            <Label text="📝" styleClass="quick-entry-icon">
+                                <font><Font size="32"/></font>
+                            </Label>
+                            <Label text="成绩录入" styleClass="quick-entry-title"/>
+                            <Label text="快速录入学生考试成绩" styleClass="quick-entry-desc"/>
+                        </VBox>
+                        
+                        <!-- 考试安排 -->
+                        <VBox styleClass="quick-entry-card" alignment="CENTER" onMouseClicked="#onExamScheduleClick">
+                            <Label text="📋" styleClass="quick-entry-icon">
+                                <font><Font size="32"/></font>
+                            </Label>
+                            <Label text="考试安排" styleClass="quick-entry-title"/>
+                            <Label text="管理考试时间和地点" styleClass="quick-entry-desc"/>
+                        </VBox>
+                        
+                        <!-- 学生管理 -->
+                        <VBox styleClass="quick-entry-card" alignment="CENTER" onMouseClicked="#onStudentManageClick">
+                            <Label text="👥" styleClass="quick-entry-icon">
+                                <font><Font size="32"/></font>
+                            </Label>
+                            <Label text="学生管理" styleClass="quick-entry-title"/>
+                            <Label text="管理学生基本信息" styleClass="quick-entry-desc"/>
+                        </VBox>
+                        
+                        <!-- 统计分析 -->
+                        <VBox styleClass="quick-entry-card" alignment="CENTER" onMouseClicked="#onStatisticsClick">
+                            <Label text="📊" styleClass="quick-entry-icon">
+                                <font><Font size="32"/></font>
+                            </Label>
+                            <Label text="统计分析" styleClass="quick-entry-title"/>
+                            <Label text="查看成绩统计报表" styleClass="quick-entry-desc"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+                
+                <!-- 最近动态区域 -->
+                <VBox spacing="15" prefHeight="300">
+                    <Label text="📰 最新动态" styleClass="section-title">
+                        <font><Font size="18"/></font>
+                    </Label>
+                    
+                    <VBox styleClass="activity-list" VBox.vgrow="ALWAYS">
+                        <ListView fx:id="activityListView" styleClass="activity-list-view"/>
+                    </VBox>
+                </VBox>
+                
+                <!-- 系统信息区域 -->
+                <VBox spacing="15">
+                    <Label text="ℹ️ 系统信息" styleClass="section-title">
+                        <font><Font size="18"/></font>
+                    </Label>
+                    
+                    <HBox spacing="20" styleClass="system-info-container">
+                        <!-- 系统信息卡片 -->
+                        <VBox styleClass="info-card" spacing="10" HBox.hgrow="ALWAYS">
+                            <Label text="🖥️ 系统信息" styleClass="info-card-title"/>
+                            <HBox spacing="10">
+                                <Label text="系统版本：" styleClass="info-label"/>
+                                <Label text="v1.0.0" styleClass="info-value"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="运行环境：" styleClass="info-label"/>
+                                <Label text="JDK 21 + JavaFX 21" styleClass="info-value"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="数据库：" styleClass="info-label"/>
+                                <Label text="MySQL 8.0" styleClass="info-value"/>
+                            </HBox>
+                        </VBox>
+                        
+                        <!-- 服务器信息卡片 -->
+                        <VBox styleClass="info-card" spacing="10" HBox.hgrow="ALWAYS">
+                            <Label text="🌐 服务器信息" styleClass="info-card-title"/>
+                            <HBox spacing="10">
+                                <Label text="服务器地址：" styleClass="info-label"/>
+                                <Label text="localhost:22222" styleClass="info-value"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="连接状态：" styleClass="info-label"/>
+                                <Label text="✅ 已连接" styleClass="info-value-success"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="在线用户：" styleClass="info-label"/>
+                                <Label text="1 人" styleClass="info-value"/>
+                            </HBox>
+                        </VBox>
+                        
+                        <!-- 开发团队信息卡片 -->
+                        <VBox styleClass="info-card" spacing="10" HBox.hgrow="ALWAYS">
+                            <Label text="👥 开发团队" styleClass="info-card-title"/>
+                            <HBox spacing="10">
+                                <Label text="开发单位：" styleClass="info-label"/>
+                                <Label text="山东大学 软件学院" styleClass="info-value"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="项目团队：" styleClass="info-label"/>
+                                <Label text="第二组" styleClass="info-value"/>
+                            </HBox>
+                            <HBox spacing="10">
+                                <Label text="开发时间：" styleClass="info-label"/>
+                                <Label text="2024年春季学期" styleClass="info-value"/>
+                            </HBox>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
+

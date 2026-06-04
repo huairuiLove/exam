@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.ExamStatisticsController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <children>
+               <FlowPane prefHeight="40" prefWidth="300">
+                   <children>
+                       <Button mnemonicParsing="false" onAction="#onQueryButtonClick" text="查询统计">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onDoStatisticsButtonClick" text="执行统计">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                   </children>
+               </FlowPane>
+           </children>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+       <VBox spacing="5">
+           <padding><Insets bottom="10" left="10" right="10" top="10"/></padding>
+           <Label text="考试成绩统计" style="-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#2d3748;"/>
+           <TableView fx:id="dataTableView" VBox.vgrow="ALWAYS">
+               <columns>
+                   <TableColumn fx:id="examNameColumn" prefWidth="150" text="考试名称"/>
+                   <TableColumn fx:id="subjectNameColumn" prefWidth="80" text="科目"/>
+                   <TableColumn fx:id="studentCountColumn" prefWidth="70" text="参考人数"/>
+                   <TableColumn fx:id="passCountColumn" prefWidth="70" text="及格人数"/>
+                   <TableColumn fx:id="failCountColumn" prefWidth="70" text="不及格人数"/>
+                   <TableColumn fx:id="avgScoreColumn" prefWidth="70" text="平均分"/>
+                   <TableColumn fx:id="maxScoreColumn" prefWidth="70" text="最高分"/>
+                   <TableColumn fx:id="minScoreColumn" prefWidth="70" text="最低分"/>
+                   <TableColumn fx:id="passRateColumn" prefWidth="80" text="及格率"/>
+               </columns>
+           </TableView>
+       </VBox>
+   </center>
+</BorderPane>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" prefWidth="900" fx:controller="com.teach.javafx.controller.ExamRoomPlanController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <children>
+               <FlowPane prefHeight="40" prefWidth="600">
+                   <children>
+                       <Label text="考试">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="2" top="8"/></FlowPane.margin>
+                       </Label>
+                       <ComboBox fx:id="examComboBox" prefWidth="180">
+                           <FlowPane.margin><Insets bottom="5" left="2" right="10" top="5"/></FlowPane.margin>
+                       </ComboBox>
+                       <Button mnemonicParsing="false" onAction="#onQueryButtonClick" text="查询">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onAddButtonClick" text="添加安排">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onDeleteButtonClick" text="删除安排">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                   </children>
+               </FlowPane>
+           </children>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+      <SplitPane dividerPositions="0.6, 0.4">
+        <items>
+            <TableView fx:id="dataTableView">
+                <columns>
+                    <TableColumn fx:id="roomNameColumn" prefWidth="100" text="考场"/>
+                    <TableColumn fx:id="buildingColumn" prefWidth="80" text="教学楼"/>
+                    <TableColumn fx:id="capacityColumn" prefWidth="60" text="容量"/>
+                    <TableColumn fx:id="invigilatorNameColumn" prefWidth="80" text="监考人"/>
+                    <TableColumn fx:id="examDateColumn" prefWidth="90" text="考试日期"/>
+                    <TableColumn fx:id="startTimeColumn" prefWidth="60" text="开始"/>
+                    <TableColumn fx:id="endTimeColumn" prefWidth="60" text="结束"/>
+                    <TableColumn fx:id="registeredColumn" prefWidth="60" text="已报名"/>
+                </columns>
+            </TableView>
+            <VBox alignment="TOP_CENTER" spacing="12">
+                <padding><Insets bottom="15" left="15" right="15" top="15"/></padding>
+                <Label text="考场安排" style="-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#2d3748;"/>
+                <GridPane hgap="8" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints halignment="RIGHT" prefWidth="60"/>
+                        <ColumnConstraints hgrow="SOMETIMES" prefWidth="160"/>
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints prefHeight="30"/><RowConstraints prefHeight="30"/>
+                        <RowConstraints prefHeight="30"/><RowConstraints prefHeight="30"/>
+                        <RowConstraints prefHeight="30"/><RowConstraints prefHeight="30"/>
+                    </rowConstraints>
+                    <children>
+                        <Label text="考场" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="roomComboBox" prefWidth="160" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="监考人" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="invigilatorComboBox" prefWidth="160" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="考试日期" GridPane.rowIndex="2"/>
+                        <TextField fx:id="examDateField" promptText="yyyy-MM-dd" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="开始时间" GridPane.rowIndex="3"/>
+                        <TextField fx:id="startTimeField" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label text="结束时间" GridPane.rowIndex="4"/>
+                        <TextField fx:id="endTimeField" promptText="HH:mm" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <Label text="容量" GridPane.rowIndex="5"/>
+                        <TextField fx:id="capacityField" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    </children>
+                </GridPane>
+                <FlowPane alignment="CENTER" prefHeight="36">
+                    <Button onAction="#onSaveButtonClick" text="保存">
+                        <FlowPane.margin><Insets right="10" top="5"/></FlowPane.margin>
+                    </Button>
+                </FlowPane>
+            </VBox>
+        </items>
+      </SplitPane>
+   </center>
+</BorderPane>
