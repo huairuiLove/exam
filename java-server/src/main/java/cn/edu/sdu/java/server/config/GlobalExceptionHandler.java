@@ -3,6 +3,7 @@ package cn.edu.sdu.java.server.config;
 import cn.edu.sdu.java.server.payload.response.DataResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
@@ -26,6 +27,17 @@ import java.util.Map;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /**
+     * 处理无权限访问
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<DataResponse> handleAccessDeniedException(AccessDeniedException e) {
+        DataResponse res = new DataResponse();
+        res.setCode(1);
+        res.setMsg("无权限");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
+    }
 
     /**
      * 处理登录认证失败

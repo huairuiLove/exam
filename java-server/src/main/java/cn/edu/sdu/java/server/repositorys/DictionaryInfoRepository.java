@@ -24,5 +24,6 @@ public interface DictionaryInfoRepository extends JpaRepository<DictionaryInfo,I
     List<DictionaryInfo>getDictionaryInfoList(String code);
     int countDictionaryInfoByPid(Integer count);
 
+    DictionaryInfo findByValue(String value);
 
 }

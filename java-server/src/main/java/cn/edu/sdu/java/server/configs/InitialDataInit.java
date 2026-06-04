@@ -46,6 +46,11 @@ public class InitialDataInit implements CommandLineRunner {
     private final SocialPracticeRepository socialPracticeRepository;
     private final ConsumptionRepository consumptionRepository;
     private final StatisticsDayRepository statisticsDayRepository;
+    private final FamilyMemberRepository familyMemberRepository;
+    private final DictionaryInfoRepository dictionaryInfoRepository;
+    private final ModifyLogRepository modifyLogRepository;
+    private final RequestLogRepository requestLogRepository;
+    private final ExamStatisticsRepository examStatisticsRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.init-data.enabled:true}")
@@ -73,6 +78,11 @@ public class InitialDataInit implements CommandLineRunner {
                         HonorRepository honorRepository, SocialPracticeRepository socialPracticeRepository,
                         ConsumptionRepository consumptionRepository,
                         StatisticsDayRepository statisticsDayRepository,
+                        FamilyMemberRepository familyMemberRepository,
+                        DictionaryInfoRepository dictionaryInfoRepository,
+                        ModifyLogRepository modifyLogRepository,
+                        RequestLogRepository requestLogRepository,
+                        ExamStatisticsRepository examStatisticsRepository,
                         PasswordEncoder passwordEncoder) {
         this.systemInfoRepository = systemInfoRepository;
         this.personRepository = personRepository;
@@ -94,6 +104,11 @@ public class InitialDataInit implements CommandLineRunner {
         this.socialPracticeRepository = socialPracticeRepository;
         this.consumptionRepository = consumptionRepository;
         this.statisticsDayRepository = statisticsDayRepository;
+        this.familyMemberRepository = familyMemberRepository;
+        this.dictionaryInfoRepository = dictionaryInfoRepository;
+        this.modifyLogRepository = modifyLogRepository;
+        this.requestLogRepository = requestLogRepository;
+        this.examStatisticsRepository = examStatisticsRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -223,6 +238,11 @@ public class InitialDataInit implements CommandLineRunner {
         seedCourses(subjects);
         seedStudentAffairs(students);
         seedStatisticsDays();
+        seedFamilyMembers(students);
+        seedDictionaryInfo();
+        seedModifyLogs(teachers, students);
+        seedRequestLogs(teachers, students);
+        seedExamStatistics();
 
         log.info("基础数据: 科目{} 题目{} 学生{} 考试{} 报名{} 成绩{}",
                 subjects.size(), questions.size(), students.size(), exams.size(),
@@ -895,5 +915,163 @@ public class InitialDataInit implements CommandLineRunner {
             sd.setModifyCount(3 + random.nextInt(20));
             statisticsDayRepository.save(sd);
         }
+    }
+
+    private void seedFamilyMembers(List<Student> students) {
+        if (!familyMemberRepository.findAll().isEmpty()) return;
+        String[] relations = {"父亲", "母亲", "哥哥", "姐姐", "弟弟", "妹妹"};
+        String[] surnames = {"王", "李", "张", "刘", "陈", "杨", "赵", "黄", "周", "吴"};
+        String[] givenNames = {"建国", "秀英", "伟", "芳", "强", "丽", "明", "娟", "军", "敏",
+                "志强", "玉兰", "文", "桂英", "磊", "秀兰", "勇", "秀珍", "涛", "静"};
+        int count = 0;
+        for (Student s : students) {
+            int memberCount = 1 + random.nextInt(3);
+            for (int j = 0; j < memberCount; j++) {
+                FamilyMember fm = new FamilyMember();
+                fm.setStudent(s);
+                fm.setRelation(relations[random.nextInt(relations.length)]);
+                fm.setName(surnames[random.nextInt(surnames.length)] + givenNames[random.nextInt(givenNames.length)]);
+                fm.setGender(random.nextBoolean() ? "1" : "2");
+                fm.setAge(18 + random.nextInt(50));
+                String[] units = {"教师", "医生", "工程师", "工人", "农民", "个体户", "公务员", "退休"};
+                fm.setUnit(units[random.nextInt(units.length)]);
+                familyMemberRepository.save(fm);
+                count++;
+            }
+        }
+        log.info("家庭成员数据已创建: {} 条", count);
+    }
+
+    private void seedDictionaryInfo() {
+        if (!dictionaryInfoRepository.findAll().isEmpty()) return;
+        Map<String, String> typeLabels = new LinkedHashMap<>();
+        typeLabels.put("XBM", "性别");
+        typeLabels.put("QSTYPE", "题型");
+        typeLabels.put("DIFF", "难度");
+        typeLabels.put("LEAVE_STATE", "请假状态");
+        typeLabels.put("EXAM_STATE", "考试状态");
+        typeLabels.put("REG_STATE", "报名状态");
+        Map<String, Integer> typeIds = new HashMap<>();
+        for (Map.Entry<String, String> e : typeLabels.entrySet()) {
+            DictionaryInfo root = dictionaryInfoRepository.findByValue(e.getKey());
+            if (root == null) {
+                root = new DictionaryInfo();
+                root.setPid(0);
+                root.setValue(e.getKey());
+                root.setLabel(e.getValue());
+                dictionaryInfoRepository.save(root);
+            }
+            typeIds.put(e.getKey(), root.getId());
+        }
+        String[][] items = {
+                {"XBM", "1", "男"}, {"XBM", "2", "女"},
+                {"QSTYPE", "1", "单选"}, {"QSTYPE", "2", "多选"}, {"QSTYPE", "3", "判断"}, {"QSTYPE", "4", "简答"},
+                {"DIFF", "1", "容易"}, {"DIFF", "2", "中等"}, {"DIFF", "3", "困难"},
+                {"LEAVE_STATE", "0", "待审核"}, {"LEAVE_STATE", "1", "已通过"}, {"LEAVE_STATE", "2", "已拒绝"},
+                {"EXAM_STATE", "0", "草稿"}, {"EXAM_STATE", "1", "待审核"}, {"EXAM_STATE", "2", "已发布"},
+                {"EXAM_STATE", "3", "进行中"}, {"EXAM_STATE", "4", "已结束"},
+                {"REG_STATE", "0", "待审核"}, {"REG_STATE", "1", "已通过"}, {"REG_STATE", "2", "已拒绝"}, {"REG_STATE", "3", "已取消"},
+        };
+        for (String[] item : items) {
+            Integer pid = typeIds.get(item[0]);
+            if (pid == null) continue;
+            DictionaryInfo di = new DictionaryInfo();
+            di.setPid(pid);
+            di.setValue(item[1]);
+            di.setLabel(item[2]);
+            dictionaryInfoRepository.save(di);
+        }
+        log.info("数据字典已创建: {} 项", dictionaryInfoRepository.count());
+    }
+
+    private void seedModifyLogs(List<Person> teachers, List<Student> students) {
+        if (!modifyLogRepository.findAll().isEmpty()) return;
+        String[] tables = {"exam", "question", "student", "course", "exam_score", "subject", "exam_room", "honor", "consumption"};
+        String[] actions = {"新增", "修改", "删除"};
+        List<Person> operators = new ArrayList<>(teachers);
+        operators.addAll(students.stream().map(Student::getPerson).toList());
+        int count = 0;
+        for (int i = 0; i < 50; i++) {
+            ModifyLog ml = new ModifyLog();
+            ml.setType(random.nextBoolean() ? "0" : "1");
+            ml.setTableName(tables[random.nextInt(tables.length)]);
+            String action = actions[random.nextInt(actions.length)];
+            ml.setInfo(action + ml.getTableName() + "记录");
+            Calendar cal = (Calendar) todayCal.clone();
+            cal.add(Calendar.DAY_OF_MONTH, -random.nextInt(30));
+            cal.set(Calendar.HOUR_OF_DAY, 8 + random.nextInt(12));
+            ml.setOperateTime(DateTimeTool.parseDateTime(cal.getTime()));
+            Person op = operators.get(random.nextInt(operators.size()));
+            ml.setOperatorId(op.getPersonId());
+            modifyLogRepository.save(ml);
+            count++;
+        }
+        log.info("修改日志已创建: {} 条", count);
+    }
+
+    private void seedRequestLogs(List<Person> teachers, List<Student> students) {
+        if (!requestLogRepository.findAll().isEmpty()) return;
+        String[] urls = {"/api/exam/getExamList", "/api/student/getStudentList", "/api/subject/getSubjectList",
+                "/api/question/getQuestionList", "/api/course/getCourseList", "/api/examScore/getExamScoreList",
+                "/api/examRegistration/getExamRegistrationList", "/api/examRoom/getExamRoomList",
+                "/api/honor/getHonorList", "/api/consumption/getConsumptionList", "/api/studentLeave/getLeaveList"};
+        List<String> usernames = new ArrayList<>();
+        usernames.add("admin");
+        for (Person t : teachers) usernames.add(t.getNum());
+        for (Student s : students) usernames.add(s.getPerson().getNum());
+        int count = 0;
+        for (int i = 0; i < 100; i++) {
+            RequestLog rl = new RequestLog();
+            rl.setUrl(urls[random.nextInt(urls.length)]);
+            rl.setUsername(usernames.get(random.nextInt(usernames.size())));
+            Calendar cal = (Calendar) todayCal.clone();
+            cal.add(Calendar.DAY_OF_MONTH, -random.nextInt(30));
+            cal.set(Calendar.HOUR_OF_DAY, 8 + random.nextInt(12));
+            rl.setStartTime(DateTimeTool.parseDateTime(cal.getTime()));
+            rl.setRequestTime(Math.round((0.01 + random.nextDouble() * 0.5) * 1000) / 1000.0);
+            requestLogRepository.save(rl);
+            count++;
+        }
+        log.info("请求日志已创建: {} 条", count);
+    }
+
+    private void seedExamStatistics() {
+        if (!examStatisticsRepository.findAll().isEmpty()) return;
+        List<Exam> finished = examRepository.findAll().stream()
+                .filter(e -> e.getExamDate() != null && e.getExamDate().compareTo(todayStr) < 0)
+                .toList();
+        if (finished.isEmpty()) return;
+        for (Exam exam : finished) {
+            List<ExamScore> scores = examScoreRepository.findByExamExamId(exam.getExamId());
+            if (scores.isEmpty()) continue;
+            ExamStatistics stat = new ExamStatistics();
+            stat.setExam(exam);
+            stat.setYear(exam.getExamDate() != null && exam.getExamDate().length() >= 4
+                    ? exam.getExamDate().substring(0, 4) : String.valueOf(todayCal.get(Calendar.YEAR)));
+            int total = scores.size();
+            int passCount = 0;
+            double sum = 0;
+            int maxS = 0, minS = Integer.MAX_VALUE;
+            boolean hasScore = false;
+            for (ExamScore sc : scores) {
+                if (sc.getMark() != null) {
+                    int mark = sc.getMark();
+                    sum += mark;
+                    if (!hasScore || mark > maxS) maxS = mark;
+                    if (!hasScore || mark < minS) minS = mark;
+                    hasScore = true;
+                    if (exam.getPassScore() != null && mark >= exam.getPassScore()) passCount++;
+                }
+            }
+            stat.setStudentCount(total);
+            stat.setPassCount(passCount);
+            stat.setFailCount(total - passCount);
+            stat.setAvgScore(total > 0 ? sum / total : 0);
+            stat.setMaxScore((double) maxS);
+            stat.setMinScore(hasScore ? (double) minS : 0);
+            stat.setPassRate(total > 0 ? (double) passCount / total * 100 : 0);
+            examStatisticsRepository.save(stat);
+        }
+        log.info("考试统计数据已创建: {} 条", examStatisticsRepository.count());
     }
 }
