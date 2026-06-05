@@ -17,15 +17,17 @@ public class CourseService {
     private final StudentCourseRepository studentCourseRepository;
     private final StudentRepository studentRepository;
     private final PersonRepository personRepository;
+    private final SubjectMajorGradeRepository smgRepository;
 
     public CourseService(CourseRepository courseRepository, SubjectRepository subjectRepository,
                          StudentCourseRepository studentCourseRepository, StudentRepository studentRepository,
-                         PersonRepository personRepository) {
+                         PersonRepository personRepository, SubjectMajorGradeRepository smgRepository) {
         this.courseRepository = courseRepository;
         this.subjectRepository = subjectRepository;
         this.studentCourseRepository = studentCourseRepository;
         this.studentRepository = studentRepository;
         this.personRepository = personRepository;
+        this.smgRepository = smgRepository;
     }
 
     private String teacherName(Course c) {
@@ -47,6 +49,33 @@ public class CourseService {
             m.put("hours", c.getHours() != null ? c.getHours() + "" : "");
             m.put("semester", c.getSemester());
             m.put("description", c.getDescription());
+            if (c.getSubject() != null) {
+                m.put("subjectId", c.getSubject().getSubjectId() + "");
+                m.put("subjectName", c.getSubject().getName());
+                List<SubjectMajorGrade> smgs = smgRepository.findBySubjectSubjectId(c.getSubject().getSubjectId());
+                List<String> mgs = smgs.stream().map(s -> s.getMajor() + "-" + s.getGrade()).distinct().toList();
+                m.put("majorGrades", String.join(", ", mgs));
+            }
+            dataList.add(m);
+        }
+        return CommonMethod.getReturnData(dataList);
+    }
+
+    /** 教师查看自己的授课课程 */
+    public DataResponse getMyTeachingCourses(DataRequest dataRequest) {
+        Integer personId = CommonMethod.getPersonId();
+        if (personId == null) return CommonMethod.getReturnData(new ArrayList<>());
+        List<Course> list = courseRepository.findByTeacherPersonId(personId);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        for (Course c : list) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("courseId", c.getCourseId() + "");
+            m.put("num", c.getNum());
+            m.put("name", c.getName());
+            m.put("teacher", teacherName(c));
+            m.put("credit", c.getCredit() != null ? c.getCredit() + "" : "");
+            m.put("hours", c.getHours() != null ? c.getHours() + "" : "");
+            m.put("semester", c.getSemester());
             if (c.getSubject() != null) {
                 m.put("subjectId", c.getSubject().getSubjectId() + "");
                 m.put("subjectName", c.getSubject().getName());

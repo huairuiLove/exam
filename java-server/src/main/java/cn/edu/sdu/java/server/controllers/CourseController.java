@@ -24,6 +24,13 @@ public class CourseController {
         return courseService.getCourseList(dataRequest);
     }
 
+    /** 教师：查看自己的授课课程 */
+    @PostMapping("/getMyTeachingCourses")
+    @PreAuthorize("hasRole('TEACHER')")
+    public DataResponse getMyTeachingCourses(@Valid @RequestBody DataRequest dataRequest) {
+        return courseService.getMyTeachingCourses(dataRequest);
+    }
+
     @PostMapping("/courseSave")
     @PreAuthorize("hasRole('ADMIN')")
     public DataResponse courseSave(@Valid @RequestBody DataRequest dataRequest) {

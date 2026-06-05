@@ -44,14 +44,25 @@ public class BaseService {
     private final MenuInfoRepository menuInfoRepository; //菜单数据操作自动注入
     private final DictionaryInfoRepository dictionaryInfoRepository;  //数据字典数据操作自动注入
     private final UserTypeRepository userTypeRepository;   //用户类型数据操作自动注入
+    private final PersonRepository teacherRepository2;
 
-    public BaseService(PersonRepository personRepository, PasswordEncoder encoder, UserRepository userRepository, MenuInfoRepository menuInfoRepository, DictionaryInfoRepository dictionaryInfoRepository, UserTypeRepository userTypeRepository) {
+    public BaseService(PersonRepository personRepository, PasswordEncoder encoder, UserRepository userRepository, MenuInfoRepository menuInfoRepository, DictionaryInfoRepository dictionaryInfoRepository, UserTypeRepository userTypeRepository, PersonRepository teacherRepository) {
         this.personRepository = personRepository;
         this.encoder = encoder;
         this.userRepository = userRepository;
         this.menuInfoRepository = menuInfoRepository;
         this.dictionaryInfoRepository = dictionaryInfoRepository;
         this.userTypeRepository = userTypeRepository;
+        this.teacherRepository2 = teacherRepository;
+    }
+
+    public OptionItemList getTeacherOptionItemList() {
+        List<Person> teachers = teacherRepository2.findByType("2");
+        List<OptionItem> items = new ArrayList<>();
+        for (Person p : teachers) {
+            items.add(new OptionItem(p.getPersonId(), p.getPersonId() + "", p.getName()));
+        }
+        return new OptionItemList(0, items);
     }
 
     public DataResponse getDataBaseUserName() {

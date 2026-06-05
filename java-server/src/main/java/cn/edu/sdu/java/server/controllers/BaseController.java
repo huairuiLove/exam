@@ -278,4 +278,10 @@ public class BaseController {
     public DataResponse uploadPhotoBlobWeb(@RequestParam Map<String,Object> pars, @RequestParam("file") MultipartFile file) {
         return baseService.uploadPhotoBlobWeb(pars, file);
     }
+
+    @PostMapping("/getTeacherOptionItemList")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    public OptionItemList getTeacherOptionItemList(@Valid @RequestBody DataRequest dataRequest) {
+        return baseService.getTeacherOptionItemList();
+    }
 }
