@@ -1,5 +1,6 @@
 package cn.edu.sdu.java.server.services;
 
+import cn.edu.sdu.java.server.models.ExamRoomPlan;
 import cn.edu.sdu.java.server.models.ExamScore;
 import cn.edu.sdu.java.server.models.Student;
 import cn.edu.sdu.java.server.models.Exam;
@@ -7,6 +8,7 @@ import cn.edu.sdu.java.server.models.ExamRegistration;
 import cn.edu.sdu.java.server.models.Person;
 import cn.edu.sdu.java.server.payload.request.DataRequest;
 import cn.edu.sdu.java.server.payload.response.DataResponse;
+import cn.edu.sdu.java.server.repositorys.ExamRoomPlanRepository;
 import cn.edu.sdu.java.server.repositorys.ExamScoreRepository;
 import cn.edu.sdu.java.server.repositorys.ExamRegistrationRepository;
 import cn.edu.sdu.java.server.repositorys.StudentRepository;
@@ -21,11 +23,16 @@ public class ExamScoreService {
     private final ExamScoreRepository examScoreRepository;
     private final ExamRegistrationRepository examRegistrationRepository;
     private final PersonRepository personRepository;
+    private final ExamRoomPlanRepository examRoomPlanRepository;
+    private final ExamStatisticsService examStatisticsService;
     public ExamScoreService(ExamScoreRepository examScoreRepository, ExamRegistrationRepository examRegistrationRepository,
-            PersonRepository personRepository) {
+            PersonRepository personRepository, ExamRoomPlanRepository examRoomPlanRepository,
+            ExamStatisticsService examStatisticsService) {
         this.examScoreRepository = examScoreRepository;
         this.examRegistrationRepository = examRegistrationRepository;
         this.personRepository = personRepository;
+        this.examRoomPlanRepository = examRoomPlanRepository;
+        this.examStatisticsService = examStatisticsService;
     }
 
     private String getStateName(Integer s) {
@@ -36,7 +43,30 @@ public class ExamScoreService {
     public DataResponse getExamScoreList(DataRequest dataRequest) {
         Integer examId = dataRequest.getInteger("examId");
         Integer personId = dataRequest.getInteger("personId");
-        List<ExamScore> list = examScoreRepository.findScoreList(examId, personId);
+        List<ExamScore> list;
+        String roleName = CommonMethod.getRoleName();
+        if ("ROLE_TEACHER".equals(roleName)) {
+            Integer currentPersonId = CommonMethod.getPersonId();
+            List<ExamRoomPlan> plans = examRoomPlanRepository.findByInvigilatorPersonId(currentPersonId);
+            List<Integer> examIds = plans.stream()
+                    .map(p -> p.getExam().getExamId())
+                    .distinct().toList();
+            if (examIds.isEmpty()) {
+                return CommonMethod.getReturnData(new ArrayList<>());
+            }
+            if (examId != null) {
+                list = examScoreRepository.findScoreList(examId, personId);
+                list = list.stream().filter(s -> examIds.contains(s.getExam().getExamId())).toList();
+            } else {
+                list = examScoreRepository.findByExamExamIdIn(examIds);
+            }
+        } else if ("ROLE_STUDENT".equals(roleName)) {
+            Integer currentPersonId = CommonMethod.getPersonId();
+            list = examScoreRepository.findScoreList(examId, currentPersonId);
+            list = list.stream().filter(s -> s.getState() != null && s.getState() == 2).toList();
+        } else {
+            list = examScoreRepository.findScoreList(examId, personId);
+        }
         List<Map<String, Object>> dataList = new ArrayList<>();
         for (ExamScore s : list) {
             Map<String, Object> m = new HashMap<>();
@@ -63,6 +93,15 @@ public class ExamScoreService {
         Integer registrationId = dataRequest.getInteger("registrationId");
         Integer mark = dataRequest.getInteger("mark");
         if (registrationId == null) return CommonMethod.getReturnMessageError("缺少报名ID");
+        String roleName = CommonMethod.getRoleName();
+        if ("ROLE_TEACHER".equals(roleName)) {
+            Integer currentPersonId = CommonMethod.getPersonId();
+            ExamRegistration reg = examRegistrationRepository.findById(registrationId).orElse(null);
+            if (reg == null || reg.getExam() == null) return CommonMethod.getReturnMessageError("报名信息不存在");
+            List<ExamRoomPlan> plans = examRoomPlanRepository.findByInvigilatorPersonId(currentPersonId);
+            boolean authorized = plans.stream().anyMatch(p -> p.getExam().getExamId().equals(reg.getExam().getExamId()));
+            if (!authorized) return CommonMethod.getReturnMessageError("无权录入该考试的成绩");
+        }
         ExamScore s = null;
         Optional<ExamScore> op = examScoreRepository.findByRegistrationRegistrationId(registrationId);
         if (op.isPresent()) s = op.get();
@@ -80,6 +119,7 @@ public class ExamScoreService {
         if (personId != null) personRepository.findById(personId).ifPresent(s::setExaminer);
         s.setEntryTime(DateTimeTool.parseDateTime(new Date()));
         examScoreRepository.save(s);
+        if (s.getExam() != null) examStatisticsService.recalculateForExam(s.getExam().getExamId());
         return CommonMethod.getReturnMessageOK();
     }
 
@@ -91,6 +131,7 @@ public class ExamScoreService {
         ExamScore s = op.get();
         s.setState(2);
         examScoreRepository.save(s);
+        if (s.getExam() != null) examStatisticsService.recalculateForExam(s.getExam().getExamId());
         return CommonMethod.getReturnMessageOK();
     }
 }

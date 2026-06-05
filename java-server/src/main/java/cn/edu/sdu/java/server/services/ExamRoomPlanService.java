@@ -36,12 +36,23 @@ public class ExamRoomPlanService {
 
     public DataResponse getExamRoomPlanList(DataRequest dataRequest) {
         Integer examId = dataRequest.getInteger("examId");
-        List<ExamRoomPlan> list = examRoomPlanRepository.findByExamExamId(examId != null ? examId : 0);
+        List<ExamRoomPlan> list;
+        String roleName = CommonMethod.getRoleName();
+        if ("ROLE_TEACHER".equals(roleName)) {
+            Integer personId = CommonMethod.getPersonId();
+            list = examRoomPlanRepository.findByInvigilatorPersonId(personId);
+            if (examId != null && examId > 0) {
+                list = list.stream().filter(p -> p.getExam() != null && p.getExam().getExamId().equals(examId)).toList();
+            }
+        } else {
+            list = examRoomPlanRepository.findByExamExamId(examId != null ? examId : 0);
+        }
         List<Map<String, Object>> dataList = new ArrayList<>();
         for (ExamRoomPlan p : list) {
             Map<String, Object> m = new HashMap<>();
             m.put("planId", p.getPlanId() + "");
             m.put("examId", p.getExam() != null ? p.getExam().getExamId() + "" : "");
+            m.put("examName", p.getExam() != null ? p.getExam().getName() : "");
             m.put("roomId", p.getExamRoom() != null ? p.getExamRoom().getRoomId() + "" : "");
             m.put("roomName", p.getExamRoom() != null ? p.getExamRoom().getName() : "");
             m.put("building", p.getExamRoom() != null ? p.getExamRoom().getBuilding() : "");
@@ -109,7 +120,7 @@ public class ExamRoomPlanService {
     }
 
     public OptionItemList getInvigilatorOptionItemList(DataRequest dataRequest) {
-        List<Person> list = personRepository.findAll();
+        List<Person> list = personRepository.findByType("2");
         List<OptionItem> items = new ArrayList<>();
         for (Person p : list) {
             items.add(new OptionItem(p.getPersonId(), p.getPersonId() + "", p.getNum() + "-" + p.getName()));

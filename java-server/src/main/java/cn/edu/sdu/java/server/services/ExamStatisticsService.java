@@ -49,40 +49,48 @@ public class ExamStatisticsService {
     public DataResponse doExamStatistics(DataRequest dataRequest) {
         List<Exam> exams = examRepository.findByState(4);
         for (Exam exam : exams) {
-            List<ExamScore> scores = examScoreRepository.findByExamExamId(exam.getExamId());
-            if (scores.isEmpty()) continue;
-            ExamStatistics stat = new ExamStatistics();
-            Optional<ExamStatistics> existing = examStatisticsRepository.findByExamExamId(exam.getExamId());
-            if (existing.isPresent()) {
-                stat = existing.get();
-            } else {
-                stat.setExam(exam);
-            }
-            stat.setYear(exam.getExamDate() != null && exam.getExamDate().length() >= 4 ? exam.getExamDate().substring(0, 4) : "");
-            int total = scores.size();
-            int passCount = 0;
-            double sum = 0;
-            int maxS = 0, minS = Integer.MAX_VALUE;
-            boolean hasScore = false;
-            for (ExamScore sc : scores) {
-                if (sc.getMark() != null) {
-                    int mark = sc.getMark();
-                    sum += mark;
-                    if (!hasScore || mark > maxS) maxS = mark;
-                    if (!hasScore || mark < minS) minS = mark;
-                    hasScore = true;
-                    if (exam.getPassScore() != null && mark >= exam.getPassScore()) passCount++;
-                }
-            }
-            stat.setStudentCount(total);
-            stat.setPassCount(passCount);
-            stat.setFailCount(total - passCount);
-            stat.setAvgScore(total > 0 ? sum / total : 0);
-            stat.setMaxScore((double)maxS);
-            stat.setMinScore(hasScore ? (double)minS : 0);
-            stat.setPassRate(total > 0 ? (double) passCount / total * 100 : 0);
-            examStatisticsRepository.save(stat);
+            recalculateForExam(exam);
         }
         return CommonMethod.getReturnMessageOK();
+    }
+
+    public void recalculateForExam(Integer examId) {
+        examRepository.findById(examId).ifPresent(this::recalculateForExam);
+    }
+
+    private void recalculateForExam(Exam exam) {
+        List<ExamScore> scores = examScoreRepository.findByExamExamId(exam.getExamId());
+        ExamStatistics stat;
+        Optional<ExamStatistics> existing = examStatisticsRepository.findByExamExamId(exam.getExamId());
+        if (existing.isPresent()) {
+            stat = existing.get();
+        } else {
+            stat = new ExamStatistics();
+            stat.setExam(exam);
+        }
+        stat.setYear(exam.getExamDate() != null && exam.getExamDate().length() >= 4 ? exam.getExamDate().substring(0, 4) : "");
+        int total = scores.size();
+        int passCount = 0;
+        double sum = 0;
+        int maxS = 0, minS = Integer.MAX_VALUE;
+        boolean hasScore = false;
+        for (ExamScore sc : scores) {
+            if (sc.getMark() != null) {
+                int mark = sc.getMark();
+                sum += mark;
+                if (!hasScore || mark > maxS) maxS = mark;
+                if (!hasScore || mark < minS) minS = mark;
+                hasScore = true;
+                if (exam.getPassScore() != null && mark >= exam.getPassScore()) passCount++;
+            }
+        }
+        stat.setStudentCount(total);
+        stat.setPassCount(passCount);
+        stat.setFailCount(total - passCount);
+        stat.setAvgScore(total > 0 ? sum / total : 0);
+        stat.setMaxScore(hasScore ? (double) maxS : 0);
+        stat.setMinScore(hasScore ? (double) minS : 0);
+        stat.setPassRate(total > 0 ? (double) passCount / total * 100 : 0);
+        examStatisticsRepository.save(stat);
     }
 }

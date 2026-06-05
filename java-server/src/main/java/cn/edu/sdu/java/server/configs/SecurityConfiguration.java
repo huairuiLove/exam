@@ -46,6 +46,7 @@ public class SecurityConfiguration {
                         authz -> {
                             try {
                                 authz
+                                        .requestMatchers("/auth/**").permitAll()
                                         .requestMatchers("/api/**")
                                         .authenticated()
                                         .anyRequest().permitAll();

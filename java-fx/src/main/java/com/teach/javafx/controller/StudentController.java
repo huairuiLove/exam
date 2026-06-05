@@ -184,7 +184,7 @@ public class StudentController extends AsyncController {
             
             studentId = CommonMethod.getInteger(form, "personId");
             if (studentId == null) studentId = CommonMethod.getInteger(form, "studentId");
-            CommonMethod.selectComboBoxItem(classComboBox, classList, CommonMethod.getString(form, "classId"));
+            CommonMethod.selectComboBoxItem(classComboBox, classList, CommonMethod.getString(form, "className"));
             CommonMethod.selectComboBoxItem(genderComboBox, genderList, CommonMethod.getString(form, "gender"));
             CommonMethod.selectComboBoxItem(politicsComboBox, politicsList, CommonMethod.getString(form, "politicsStatus"));
             
@@ -370,6 +370,9 @@ public class StudentController extends AsyncController {
             if (classComboBox.getSelectionModel().getSelectedItem() != null) {
                 form.put("className", classComboBox.getSelectionModel().getSelectedItem().getTitle());
             }
+            if (politicsComboBox.getSelectionModel().getSelectedItem() != null) {
+                form.put("politicsStatus", politicsComboBox.getSelectionModel().getSelectedItem().getValue());
+            }
             if (genderComboBox.getSelectionModel().getSelectedItem() != null) {
                 form.put("gender", genderComboBox.getSelectionModel().getSelectedItem().getValue());
             }
@@ -447,7 +450,8 @@ public class StudentController extends AsyncController {
         if (studentNum == null || studentNum.trim().isEmpty()) {
             return "学号不能为空";
         }
-        if (!STUDENT_NUM_PATTERN.matcher(studentNum).matches()) {
+        // 新增学生时才校验学号格式，编辑已有学生时允许原有非纯数字学号
+        if (studentId == null && !STUDENT_NUM_PATTERN.matcher(studentNum).matches()) {
             return "学号格式错误（6-20位数字）";
         }
         

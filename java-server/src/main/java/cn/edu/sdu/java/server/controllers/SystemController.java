@@ -18,7 +18,7 @@ public class SystemController {
     }
 
     @PostMapping("/getRecentActivities")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getRecentActivities(@Valid @RequestBody DataRequest dataRequest) {
         return systemService.getRecentActivities(dataRequest);
     }

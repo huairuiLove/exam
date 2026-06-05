@@ -22,6 +22,7 @@ public class QuestionController extends ToolController {
     private ArrayList<Map> dataList=new ArrayList<>();
     private ObservableList<Map> observableList=FXCollections.observableArrayList();
     private List<OptionItem> subjectList=new ArrayList<>(),typeList=new ArrayList<>(),diffList=new ArrayList<>();
+    private List<OptionItem> formSubjectList=new ArrayList<>(),formTypeList=new ArrayList<>(),formDiffList=new ArrayList<>();
 
     private void setTableViewData(){observableList.clear();for(Map m:dataList)observableList.add(m);dataTableView.setItems(observableList);}
 
@@ -37,12 +38,21 @@ public class QuestionController extends ToolController {
         DataRequest req=new DataRequest();
         subjectList=HttpRequestUtil.requestOptionItemList("/api/subject/getSubjectOptionItemList",req);
         if(subjectList==null)subjectList=new ArrayList<>();
-        subjectComboBox.getItems().addAll(subjectList);formSubjectComboBox.getItems().addAll(subjectList);
-        typeList=new ArrayList<>();typeList.add(new OptionItem(1,"1","单选"));typeList.add(new OptionItem(2,"2","多选"));
+        formSubjectList.addAll(subjectList);
+        formSubjectComboBox.getItems().addAll(formSubjectList);
+        subjectList.add(0,new OptionItem(0,null,"全部"));
+        subjectComboBox.getItems().addAll(subjectList);
+        typeList.add(new OptionItem(1,"1","单选"));typeList.add(new OptionItem(2,"2","多选"));
         typeList.add(new OptionItem(3,"3","判断"));typeList.add(new OptionItem(4,"4","简答"));
-        typeComboBox.getItems().addAll(typeList);formTypeComboBox.getItems().addAll(typeList);
-        diffList=new ArrayList<>();diffList.add(new OptionItem(1,"1","容易"));diffList.add(new OptionItem(2,"2","中等"));diffList.add(new OptionItem(3,"3","困难"));
-        difficultyComboBox.getItems().addAll(diffList);formDifficultyComboBox.getItems().addAll(diffList);
+        formTypeList.addAll(typeList);
+        formTypeComboBox.getItems().addAll(formTypeList);
+        typeList.add(0,new OptionItem(0,null,"全部"));
+        typeComboBox.getItems().addAll(typeList);
+        diffList.add(new OptionItem(1,"easy","容易"));diffList.add(new OptionItem(2,"medium","中等"));diffList.add(new OptionItem(3,"hard","困难"));
+        formDiffList.addAll(diffList);
+        formDifficultyComboBox.getItems().addAll(formDiffList);
+        diffList.add(0,new OptionItem(0,null,"全部"));
+        difficultyComboBox.getItems().addAll(diffList);
         onQueryButtonClick();
     }
 
@@ -50,9 +60,9 @@ public class QuestionController extends ToolController {
         Map form=dataTableView.getSelectionModel().getSelectedItem();
         if(form==null){clearPanel();return;}
         questionId=CommonMethod.getInteger(form,"questionId");
-        CommonMethod.selectComboBoxItem(formSubjectComboBox,subjectList,CommonMethod.getString(form,"subjectId"));
-        CommonMethod.selectComboBoxItem(formTypeComboBox,typeList,CommonMethod.getString(form,"type"));
-        CommonMethod.selectComboBoxItem(formDifficultyComboBox,diffList,CommonMethod.getString(form,"difficulty"));
+        CommonMethod.selectComboBoxItem(formSubjectComboBox,formSubjectList,CommonMethod.getString(form,"subjectId"));
+        CommonMethod.selectComboBoxItem(formTypeComboBox,formTypeList,CommonMethod.getString(form,"type"));
+        CommonMethod.selectComboBoxItem(formDifficultyComboBox,formDiffList,CommonMethod.getString(form,"difficulty"));
         contentField.setText(CommonMethod.getString(form,"content"));
         optionAField.setText(CommonMethod.getString(form,"optionA"));optionBField.setText(CommonMethod.getString(form,"optionB"));
         optionCField.setText(CommonMethod.getString(form,"optionC"));optionDField.setText(CommonMethod.getString(form,"optionD"));
@@ -67,9 +77,12 @@ public class QuestionController extends ToolController {
 
     @FXML protected void onQueryButtonClick(){
         DataRequest req=new DataRequest();
-        if(subjectComboBox.getSelectionModel().getSelectedItem()!=null)req.add("subjectId",subjectComboBox.getSelectionModel().getSelectedItem().getValue());
-        if(typeComboBox.getSelectionModel().getSelectedItem()!=null)req.add("type",typeComboBox.getSelectionModel().getSelectedItem().getValue());
-        if(difficultyComboBox.getSelectionModel().getSelectedItem()!=null)req.add("difficulty",difficultyComboBox.getSelectionModel().getSelectedItem().getValue());
+        OptionItem subj=subjectComboBox.getSelectionModel().getSelectedItem();
+        if(subj!=null&&subj.getValue()!=null)req.add("subjectId",subj.getValue());
+        OptionItem tp=typeComboBox.getSelectionModel().getSelectedItem();
+        if(tp!=null&&tp.getValue()!=null)req.add("type",tp.getValue());
+        OptionItem diff=difficultyComboBox.getSelectionModel().getSelectedItem();
+        if(diff!=null&&diff.getValue()!=null)req.add("difficulty",diff.getValue());
         req.add("numName",searchTextField.getText());
         DataResponse res=HttpRequestUtil.request("/api/question/getQuestionList",req);
         if(res!=null&&res.getCode()==0){dataList=(ArrayList<Map>)res.getData();setTableViewData();}

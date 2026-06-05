@@ -97,12 +97,9 @@
                 </HBox>
             </HBox>
             
-            <!-- 快捷操作栏 -->
-            <HBox styleClass="quick-actions" alignment="CENTER_LEFT" spacing="10">
+            <!-- 快捷操作栏（根据角色动态显示） -->
+            <HBox fx:id="quickActionsBar" styleClass="quick-actions" alignment="CENTER_LEFT" spacing="10">
                 <padding><Insets top="5" bottom="5" left="20"/></padding>
-                <Button text="📝 快速录入成绩" styleClass="quick-action-btn" onAction="#quickScoreEntry"/>
-                <Button text="📋 查看考试安排" styleClass="quick-action-btn" onAction="#quickExamSchedule"/>
-                <Button text="📊 导出统计报表" styleClass="quick-action-btn" onAction="#exportReport"/>
             </HBox>
         </VBox>
     </top>

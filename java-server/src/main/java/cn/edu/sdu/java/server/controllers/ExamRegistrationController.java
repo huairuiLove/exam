@@ -15,26 +15,39 @@ public class ExamRegistrationController {
     public ExamRegistrationController(ExamRegistrationService examRegistrationService) { this.examRegistrationService = examRegistrationService; }
 
     @PostMapping("/getExamRegistrationList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getExamRegistrationList(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.getExamRegistrationList(dataRequest); }
 
+    /** 学生（及管理员）：报名参加考试 */
     @PostMapping("/registrationSave")
-    @PreAuthorize("hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT')")
     public DataResponse registrationSave(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.registrationSave(dataRequest); }
 
     @PostMapping("/registrationApprove")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse registrationApprove(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.registrationApprove(dataRequest); }
 
     @PostMapping("/registrationReject")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse registrationReject(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.registrationReject(dataRequest); }
 
+    /** 管理员（及学生）：取消报名 */
     @PostMapping("/registrationCancel")
-    @PreAuthorize("hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT')")
     public DataResponse registrationCancel(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.registrationCancel(dataRequest); }
 
     @PostMapping("/getTodayCount")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getTodayCount(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.getTodayCount(dataRequest); }
+
+    /** 学生：查看自己的报名记录 */
+    @PostMapping("/getMyRegistrationList")
+    @PreAuthorize("hasRole('STUDENT')")
+    public DataResponse getMyRegistrationList(@Valid @RequestBody DataRequest dataRequest) {
+        return examRegistrationService.getMyRegistrationList(dataRequest);
+    }
+
+    @PostMapping("/getUnscoredRegistrationList")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    public DataResponse getUnscoredRegistrationList(@Valid @RequestBody DataRequest dataRequest) { return examRegistrationService.getUnscoredRegistrationList(dataRequest); }
 }

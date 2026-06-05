@@ -13,6 +13,7 @@ import lombok.Setter;
 public class ModifyLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "log_id")
     private Integer id;
     @Size(max = 4)
     private String type;

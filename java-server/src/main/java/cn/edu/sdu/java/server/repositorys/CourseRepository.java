@@ -9,6 +9,6 @@ import java.util.List;
 
 @Repository
 public interface CourseRepository extends JpaRepository<Course, Integer> {
-    @Query("from Course where ?1='' or num like %?1% or name like %?1% or teacher like %?1% order by courseId")
+    @Query("from Course where ?1='' or num like %?1% or name like %?1% or teacher.name like %?1% order by courseId")
     List<Course> findCourseListByNumName(String numName);
 }

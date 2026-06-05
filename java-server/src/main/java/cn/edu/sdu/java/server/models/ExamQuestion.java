@@ -11,6 +11,7 @@ import lombok.Setter;
 public class ExamQuestion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "eq_id")
     private Integer examQuestionId;
 
     @ManyToOne

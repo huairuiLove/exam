@@ -22,6 +22,7 @@ import lombok.Setter;
 public class DictionaryInfo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "dict_id")
     private Integer id;
 
     private Integer pid;

@@ -40,5 +40,5 @@ public class Question {
 
     private Double score;
 
-    private Integer difficulty;
+    private String difficulty;
 }

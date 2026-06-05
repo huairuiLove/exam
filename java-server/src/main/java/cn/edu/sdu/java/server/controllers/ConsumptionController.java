@@ -18,19 +18,19 @@ public class ConsumptionController {
     }
 
     @PostMapping("/getConsumptionList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getConsumptionList(@Valid @RequestBody DataRequest dataRequest) {
         return consumptionService.getConsumptionList(dataRequest);
     }
 
     @PostMapping("/consumptionSave")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse consumptionSave(@Valid @RequestBody DataRequest dataRequest) {
         return consumptionService.consumptionSave(dataRequest);
     }
 
     @PostMapping("/consumptionDelete")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse consumptionDelete(@Valid @RequestBody DataRequest dataRequest) {
         return consumptionService.consumptionDelete(dataRequest);
     }

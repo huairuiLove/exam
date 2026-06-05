@@ -9,6 +9,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -33,27 +34,35 @@ import java.util.Map;
  * @author 山东大学 软件学院 第二组
  */
 public class WelcomeController extends ToolController {
-    
+
     // ==================== 统计卡片 ====================
     @FXML
     private Label studentCount;
-    
+
     @FXML
     private Label subjectCount;
-    
+
     @FXML
     private Label examCount;
-    
+
     @FXML
     private Label registrationCount;
-    
+
     @FXML
     private Label welcomeMessage;
-    
+
+    /** 统计卡片容器 */
+    @FXML
+    private HBox statsCardContainer;
+
+    /** 快捷入口容器 */
+    @FXML
+    private HBox quickEntryContainer;
+
     // ==================== 动态列表 ====================
     @FXML
     private ListView<Map> activityListView;
-    
+
     // ==================== 数据列表 ====================
     private ArrayList<Map> activityList = new ArrayList<>();
     private ObservableList<Map> observableList = FXCollections.observableArrayList();
@@ -70,16 +79,73 @@ public class WelcomeController extends ToolController {
     public void initialize() {
         // 设置欢迎信息
         setWelcomeMessage();
-        
+
+        // 根据角色显示不同的统计和快捷入口
+        personalizeWelcomeForRole();
+
         // 加载统计数据
         loadStatistics();
-        
-        // 加载最新动态
+
+        // 加载最新动态（仅管理员）
         loadActivities();
-        
+
         // 设置动态列表
         activityListView.setItems(observableList);
         activityListView.setCellFactory(param -> new ActivityListCell());
+    }
+
+    private void personalizeWelcomeForRole() {
+        String role = AppStore.getJwt().getRole();
+        boolean isAdmin = "ROLE_ADMIN".equals(role) || "ADMIN".equalsIgnoreCase(role);
+        boolean isTeacher = "ROLE_TEACHER".equals(role) || "TEACHER".equalsIgnoreCase(role);
+
+        // 清空快捷入口，重新按角色添加
+        if (quickEntryContainer != null) {
+            quickEntryContainer.getChildren().clear();
+            if (isAdmin) {
+                quickEntryContainer.getChildren().add(createQuickEntry("📝", "成绩录入", "快速录入学生考试成绩", this::onScoreEntryClick));
+                quickEntryContainer.getChildren().add(createQuickEntry("📋", "考试安排", "管理考试时间和地点", this::onExamScheduleClick));
+                quickEntryContainer.getChildren().add(createQuickEntry("👥", "学生管理", "管理学生基本信息", this::onStudentManageClick));
+                quickEntryContainer.getChildren().add(createQuickEntry("📊", "统计分析", "查看成绩统计报表", this::onStatisticsClick));
+            } else if (isTeacher) {
+                quickEntryContainer.getChildren().add(createQuickEntry("📝", "成绩录入", "录入学生考试成绩", this::onScoreEntryClick));
+                quickEntryContainer.getChildren().add(createQuickEntry("📋", "考场安排", "查看监考安排", this::onExamScheduleClick));
+            } else {
+                // 学生
+                quickEntryContainer.getChildren().add(createQuickEntry("📖", "选课管理", "查看和选择课程", e -> {
+                    if (AppStore.getMainFrameController() != null)
+                        AppStore.getMainFrameController().changeContent("course-selection-panel", "📖 选课管理");
+                }));
+                quickEntryContainer.getChildren().add(createQuickEntry("📋", "我的成绩", "查看考试成绩", e -> {
+                    if (AppStore.getMainFrameController() != null)
+                        AppStore.getMainFrameController().changeContent("exam-score-panel", "📋 我的成绩");
+                }));
+                quickEntryContainer.getChildren().add(createQuickEntry("📝", "请假申请", "在线申请请假", e -> {
+                    if (AppStore.getMainFrameController() != null)
+                        AppStore.getMainFrameController().changeContent("student-leave-panel", "📝 请假申请");
+                }));
+            }
+        }
+    }
+
+    private VBox createQuickEntry(String icon, String title, String desc, javafx.event.EventHandler<? super MouseEvent> handler) {
+        VBox card = new VBox();
+        card.setAlignment(Pos.CENTER);
+        card.getStyleClass().add("quick-entry-card");
+        card.setOnMouseClicked(handler);
+
+        Label iconLabel = new Label(icon);
+        iconLabel.getStyleClass().add("quick-entry-icon");
+        iconLabel.setFont(javafx.scene.text.Font.font(32));
+
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("quick-entry-title");
+
+        Label descLabel = new Label(desc);
+        descLabel.getStyleClass().add("quick-entry-desc");
+
+        card.getChildren().addAll(iconLabel, titleLabel, descLabel);
+        return card;
     }
     
     /**
@@ -118,41 +184,21 @@ public class WelcomeController extends ToolController {
     
     /**
      * 加载统计数据
-     * 
-     * 从后端获取各项统计数据并显示
+     * 根据角色加载不同的统计信息
      */
     private void loadStatistics() {
+        String role = AppStore.getJwt().getRole();
+        boolean isAdmin = "ROLE_ADMIN".equals(role) || "ADMIN".equalsIgnoreCase(role);
+
         try {
-            // 获取学生总数
-            DataRequest studentReq = new DataRequest();
-            DataResponse studentRes = HttpRequestUtil.request("/api/student/getStudentCount", studentReq);
-            if (studentRes != null && studentRes.getCode() == 0) {
-                studentCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(studentRes.getData())));
+            if (isAdmin) {
+                // 管理员：加载全局统计数据
+                loadAdminStats();
+            } else {
+                // 学生/教师：加载个人相关数据
+                loadPersonalStats();
             }
-            
-            // 获取科目总数
-            DataRequest subjectReq = new DataRequest();
-            DataResponse subjectRes = HttpRequestUtil.request("/api/subject/getSubjectCount", subjectReq);
-            if (subjectRes != null && subjectRes.getCode() == 0) {
-                subjectCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(subjectRes.getData())));
-            }
-            
-            // 获取进行中考试数量
-            DataRequest examReq = new DataRequest();
-            DataResponse examRes = HttpRequestUtil.request("/api/exam/getActiveExamCount", examReq);
-            if (examRes != null && examRes.getCode() == 0) {
-                examCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(examRes.getData())));
-            }
-            
-            // 获取今日报名数量
-            DataRequest regReq = new DataRequest();
-            DataResponse regRes = HttpRequestUtil.request("/api/examRegistration/getTodayCount", regReq);
-            if (regRes != null && regRes.getCode() == 0) {
-                registrationCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(regRes.getData())));
-            }
-            
         } catch (Exception e) {
-            // 如果请求失败，显示默认值
             studentCount.setText("--");
             subjectCount.setText("--");
             examCount.setText("--");
@@ -160,15 +206,54 @@ public class WelcomeController extends ToolController {
             System.out.println("加载统计数据失败: " + e.getMessage());
         }
     }
-    
+
+    private void loadAdminStats() {
+        try {
+            DataResponse studentRes = HttpRequestUtil.request("/api/student/getStudentCount", new DataRequest());
+            if (studentRes != null && studentRes.getCode() == 0)
+                studentCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(studentRes.getData())));
+        } catch (Exception e) { studentCount.setText("--"); }
+        try {
+            DataResponse subjectRes = HttpRequestUtil.request("/api/subject/getSubjectCount", new DataRequest());
+            if (subjectRes != null && subjectRes.getCode() == 0)
+                subjectCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(subjectRes.getData())));
+        } catch (Exception e) { subjectCount.setText("--"); }
+        try {
+            DataResponse examRes = HttpRequestUtil.request("/api/exam/getActiveExamCount", new DataRequest());
+            if (examRes != null && examRes.getCode() == 0)
+                examCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(examRes.getData())));
+        } catch (Exception e) { examCount.setText("--"); }
+        try {
+            DataResponse regRes = HttpRequestUtil.request("/api/examRegistration/getTodayCount", new DataRequest());
+            if (regRes != null && regRes.getCode() == 0)
+                registrationCount.setText(String.valueOf(CommonMethod.getIntegerFromObject(regRes.getData())));
+        } catch (Exception e) { registrationCount.setText("--"); }
+    }
+
+    private void loadPersonalStats() {
+        // 学生/教师：显示个人相关统计（我的课程数、我的考试数等）
+        studentCount.setText("--");
+        subjectCount.setText("--");
+        examCount.setText("--");
+        registrationCount.setText("--");
+        // 不加载管理员专属数据，保持欢迎页简洁
+    }
+
     /**
-     * 加载最新动态
+     * 加载最新动态（仅管理员可见）
      */
     private void loadActivities() {
+        String role = AppStore.getJwt().getRole();
+        boolean isAdmin = "ROLE_ADMIN".equals(role) || "ADMIN".equalsIgnoreCase(role);
+
+        if (!isAdmin) {
+            activityList = new ArrayList<>();
+            observableList.clear();
+            return;
+        }
         try {
             DataRequest req = new DataRequest();
             DataResponse res = HttpRequestUtil.request("/api/system/getRecentActivities", req);
-            
             if (res != null && res.getCode() == 0) {
                 activityList = (ArrayList<Map>) res.getData();
             }
@@ -176,8 +261,6 @@ public class WelcomeController extends ToolController {
             System.out.println("加载动态失败: " + e.getMessage());
         }
         if (activityList == null) activityList = new ArrayList<>();
-        
-        // 更新列表
         observableList.clear();
         observableList.addAll(activityList);
     }

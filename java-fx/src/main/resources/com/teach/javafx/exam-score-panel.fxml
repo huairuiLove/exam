@@ -30,6 +30,9 @@
                        <Button mnemonicParsing="false" onAction="#onQueryButtonClick" text="查询成绩">
                            <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
                        </Button>
+                       <Button mnemonicParsing="false" onAction="#onNewButtonClick" text="新建成绩">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
                        <Button mnemonicParsing="false" onAction="#onSaveButtonClick" text="保存成绩">
                            <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
                        </Button>

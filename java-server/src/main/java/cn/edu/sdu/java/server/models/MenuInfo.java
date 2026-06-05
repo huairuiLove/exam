@@ -15,9 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(	name = "menu_info",
-        uniqueConstraints = {
-        })
+@Table(name = "menu")
 public class MenuInfo {
     @Id
 //    @GeneratedValue(strategy = GenerationType.IDENTITY)

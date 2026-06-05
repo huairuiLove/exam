@@ -28,8 +28,8 @@
                     </VBox>
                 </HBox>
                 
-                <!-- 统计卡片区域 -->
-                <HBox spacing="20" alignment="CENTER" styleClass="stats-card-container">
+                <!-- 统计卡片区域（根据角色动态显示） -->
+                <HBox fx:id="statsCardContainer" spacing="20" alignment="CENTER" styleClass="stats-card-container">
                     <!-- 学生总数卡片 -->
                     <VBox styleClass="stat-card" alignment="CENTER" prefWidth="180" prefHeight="120">
                         <Label text="👥" styleClass="stat-icon">
@@ -81,7 +81,7 @@
                         <font><Font size="18"/></font>
                     </Label>
                     
-                    <HBox spacing="15" alignment="CENTER" styleClass="quick-entry-container">
+                    <HBox fx:id="quickEntryContainer" spacing="15" alignment="CENTER" styleClass="quick-entry-container">
                         <!-- 成绩录入 -->
                         <VBox styleClass="quick-entry-card" alignment="CENTER" onMouseClicked="#onScoreEntryClick">
                             <Label text="📝" styleClass="quick-entry-icon">

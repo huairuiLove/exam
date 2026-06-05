@@ -32,4 +32,9 @@ public interface ExamQuestionRepository extends JpaRepository<ExamQuestion, Inte
      */
     @Query("select count(eq) from ExamQuestion eq where eq.exam.examId=?1")
     long countByExamExamId(Integer examId);
+
+    /**
+     * 根据试题ID删除关联记录
+     */
+    void deleteByQuestionQuestionId(Integer questionId);
 }

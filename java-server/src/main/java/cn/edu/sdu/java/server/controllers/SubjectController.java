@@ -16,7 +16,7 @@ public class SubjectController {
     public SubjectController(SubjectService subjectService) { this.subjectService = subjectService; }
 
     @PostMapping("/getSubjectList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getSubjectList(@Valid @RequestBody DataRequest dataRequest) { return subjectService.getSubjectList(dataRequest); }
 
     @PostMapping("/subjectSave")
@@ -28,10 +28,10 @@ public class SubjectController {
     public DataResponse subjectDelete(@Valid @RequestBody DataRequest dataRequest) { return subjectService.subjectDelete(dataRequest); }
 
     @PostMapping("/getSubjectOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public OptionItemList getSubjectOptionItemList(@Valid @RequestBody DataRequest dataRequest) { return subjectService.getSubjectOptionItemList(dataRequest); }
 
     @PostMapping("/getSubjectCount")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getSubjectCount(@Valid @RequestBody DataRequest dataRequest) { return subjectService.getSubjectCount(dataRequest); }
 }

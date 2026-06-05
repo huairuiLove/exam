@@ -16,4 +16,7 @@ public interface ExamScoreRepository extends JpaRepository<ExamScore, Integer> {
     List<ExamScore> findByExamExamId(Integer examId);
 
     Optional<ExamScore> findByRegistrationRegistrationId(Integer registrationId);
+
+    @Query("from ExamScore where exam.examId in ?1")
+    List<ExamScore> findByExamExamIdIn(List<Integer> examIds);
 }

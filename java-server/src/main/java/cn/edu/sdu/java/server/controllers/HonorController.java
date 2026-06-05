@@ -18,13 +18,13 @@ public class HonorController {
     }
 
     @PostMapping("/getHonorList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getHonorList(@Valid @RequestBody DataRequest dataRequest) {
         return honorService.getHonorList(dataRequest);
     }
 
     @PostMapping("/honorSave")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse honorSave(@Valid @RequestBody DataRequest dataRequest) {
         return honorService.honorSave(dataRequest);
     }

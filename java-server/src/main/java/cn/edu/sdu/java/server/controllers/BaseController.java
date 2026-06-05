@@ -269,12 +269,12 @@ public class BaseController {
     }
 
     @PostMapping(value = "/uploadPhotoWeb", consumes = {"multipart/form-data"})
-    @PreAuthorize("hasRole('STUDENT') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse uploadPhotoWeb(@RequestParam Map<String,Object> pars, @RequestParam("file") MultipartFile file) {
         return baseService.uploadPhotoWeb(pars, file);
     }
     @PostMapping(value = "/uploadPhotoBlobWeb", consumes = {"multipart/form-data"})
-    @PreAuthorize("hasRole('STUDENT') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse uploadPhotoBlobWeb(@RequestParam Map<String,Object> pars, @RequestParam("file") MultipartFile file) {
         return baseService.uploadPhotoBlobWeb(pars, file);
     }

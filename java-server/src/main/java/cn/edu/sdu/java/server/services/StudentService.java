@@ -9,6 +9,7 @@ import cn.edu.sdu.java.server.repositorys.*;
 import cn.edu.sdu.java.server.util.ComDataUtil;
 import cn.edu.sdu.java.server.util.CommonMethod;
 import cn.edu.sdu.java.server.util.DateTimeTool;
+import cn.edu.sdu.java.server.util.ValidationUtil;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.*;
@@ -54,6 +55,10 @@ public class StudentService {
         if(s == null) return m;
         m.put("major",s.getMajor());
         m.put("className",s.getClassName());
+        m.put("grade",s.getGrade());
+        String ps = s.getPoliticsStatus();
+        m.put("politicsStatus",ps);
+        m.put("politicsStatusName", getPoliticsStatusName(ps));
         p = s.getPerson();
         if(p == null) return m;
         m.put("personId", s.getPersonId());
@@ -204,6 +209,7 @@ public class StudentService {
             }
         }
         if (s == null) {
+            ValidationUtil.validateStudentNum(num);
             p = new Person(); p.setNum(num); p.setType("1");
             personRepository.saveAndFlush(p);
             personId = p.getPersonId();
@@ -235,7 +241,14 @@ public class StudentService {
         p.setAddress(CommonMethod.getString(form, "address"));
         personRepository.save(p);
         s.setMajor(CommonMethod.getString(form, "major"));
-        s.setClassName(CommonMethod.getString(form, "className"));
+        String cn = CommonMethod.getString(form, "className");
+        s.setClassName(cn);
+        s.setGrade(CommonMethod.getString(form, "grade"));
+        s.setPoliticsStatus(CommonMethod.getString(form, "politicsStatus"));
+        if (cn != null && !cn.isEmpty() && s.getGrade() == null) {
+            String grade = deriveGradeFromClassName(cn);
+            if (grade != null) s.setGrade(grade);
+        }
         studentRepository.save(s);
         systemService.modifyLog(s, isNew);
         return CommonMethod.getReturnData(s.getPersonId());
@@ -354,6 +367,25 @@ public class StudentService {
             }
         }
         return new OptionItemList(0, items);
+    }
+
+    private String getPoliticsStatusName(String s) {
+        if (s == null) return "";
+        return switch (s) { case "1" -> "群众"; case "2" -> "共青团员"; case "3" -> "中共党员"; case "4" -> "民主党派"; default -> "未知"; };
+    }
+
+    private String deriveGradeFromClassName(String className) {
+        if (className == null || className.isEmpty()) return null;
+        StringBuilder digits = new StringBuilder();
+        for (char c : className.toCharArray()) {
+            if (Character.isDigit(c)) digits.append(c);
+            else if (digits.length() > 0) break;
+        }
+        if (digits.length() == 0) return null;
+        String d = digits.toString();
+        if (d.length() == 2) d = "20" + d;
+        if (d.length() >= 4) return d.substring(0, 4);
+        return null;
     }
 
     public DataResponse getStudentIntroduceData(DataRequest dataRequest) {

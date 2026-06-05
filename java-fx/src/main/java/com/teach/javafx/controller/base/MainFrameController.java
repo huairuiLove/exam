@@ -16,6 +16,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import com.teach.javafx.request.DataRequest;
 import com.teach.javafx.request.DataResponse;
 
@@ -68,30 +69,34 @@ public class MainFrameController {
     /** 菜单栏控件 */
     @FXML
     private MenuBar menuBar;
-    
+
     /** 功能菜单树形控件 */
     @FXML
     private TreeView<MyTreeNode> menuTree;
-    
+
     /** 主内容区Tab面板 */
     @FXML
     protected TabPane contentTabPane;
-    
+
     /** 底部状态提示标签 */
     @FXML
     private Label systemPrompt;
-    
+
     /** 当前用户名标签 */
     @FXML
     private Label currentUserLabel;
-    
+
     /** 当前角色标签 */
     @FXML
     private Label currentRoleLabel;
-    
+
     /** 当前时间标签 */
     @FXML
     private Label currentTimeLabel;
+
+    /** 快捷操作栏 */
+    @FXML
+    private HBox quickActionsBar;
     
     // ==================== 初始化方法 ====================
     
@@ -150,6 +155,90 @@ public class MainFrameController {
         
         // 7. 显示欢迎页面
         showWelcome();
+
+        // 8. 根据角色个性化界面
+        personalizeUIForRole();
+    }
+
+    /**
+     * 根据当前用户角色个性化界面
+     * - 隐藏非角色对应的菜单和快捷操作
+     */
+    private void personalizeUIForRole() {
+        String role = AppStore.getJwt().getRole();
+        boolean isAdmin = "ROLE_ADMIN".equals(role) || "ADMIN".equalsIgnoreCase(role);
+        boolean isTeacher = "ROLE_TEACHER".equals(role) || "TEACHER".equalsIgnoreCase(role);
+
+        // 隐藏 FXML 中硬编码的 "统计" 和 "系统" 菜单（非管理员不可见）
+        java.util.List<Menu> menusToRemove = new java.util.ArrayList<>();
+        for (Menu menu : menuBar.getMenus()) {
+            String text = menu.getText();
+            if (text != null) {
+                if (text.contains("统计") && !isAdmin) {
+                    menusToRemove.add(menu);
+                } else if (text.contains("系统") && !isAdmin) {
+                    menusToRemove.add(menu);
+                } else if (text.contains("用户管理") && !isAdmin) {
+                    menusToRemove.add(menu);
+                } else if (text.contains("权限设置") && !isAdmin) {
+                    menusToRemove.add(menu);
+                }
+            }
+        }
+        menuBar.getMenus().removeAll(menusToRemove);
+
+        // 快捷操作栏：仅管理员显示管理类快捷操作，教师显示成绩录入，学生显示选课和成绩
+        quickActionsBar.getChildren().clear();
+        if (isAdmin) {
+            addQuickButton("📝 快速录入成绩", () -> quickScoreEntry());
+            addQuickButton("📋 查看考试安排", () -> quickExamSchedule());
+            addQuickButton("📊 导出统计报表", () -> exportReport());
+            addQuickButton("👥 学生管理", () -> showStudentManagement());
+        } else if (isTeacher) {
+            addQuickButton("📝 成绩录入", () -> quickScoreEntry());
+            addQuickButton("📋 考场安排", () -> quickExamSchedule());
+        } else {
+            // 学生快捷操作
+            addQuickButton("📖 选课管理", () -> changeContent("course-selection-panel", "📖 选课管理"));
+            addQuickButton("📋 我的成绩", () -> changeContent("exam-score-panel", "📋 我的成绩"));
+            addQuickButton("📝 请假申请", () -> changeContent("student-leave-panel", "📝 请假申请"));
+        }
+    }
+
+    private void addQuickButton(String text, Runnable action) {
+        Button btn = new Button(text);
+        btn.getStyleClass().add("quick-action-btn");
+        btn.setOnAction(e -> action.run());
+        quickActionsBar.getChildren().add(btn);
+    }
+
+    @FXML
+    public void showStudentManagement() {
+        changeContent("student-panel", "👥 学生管理");
+    }
+
+    /**
+     * 检查当前用户是否为管理员
+     */
+    private boolean isAdmin() {
+        String role = AppStore.getJwt().getRole();
+        return "ROLE_ADMIN".equals(role) || "ADMIN".equalsIgnoreCase(role);
+    }
+
+    /**
+     * 检查当前用户是否为教师
+     */
+    private boolean isTeacher() {
+        String role = AppStore.getJwt().getRole();
+        return "ROLE_TEACHER".equals(role) || "TEACHER".equalsIgnoreCase(role);
+    }
+
+    /**
+     * 检查当前用户是否为学生
+     */
+    private boolean isStudent() {
+        String role = AppStore.getJwt().getRole();
+        return "ROLE_STUDENT".equals(role) || "STUDENT".equalsIgnoreCase(role);
     }
     
     /**
@@ -408,30 +497,46 @@ public class MainFrameController {
      */
     @FXML
     public void showStatistics() {
+        if (!isAdmin()) {
+            MessageDialog.showDialog("权限不足，仅管理员可访问");
+            return;
+        }
         changeContent("system-summary-panel", "📊 数据概览");
     }
-    
+
     /**
      * 显示成绩分析页面
      */
     @FXML
     public void showScoreAnalysis() {
+        if (!isAdmin()) {
+            MessageDialog.showDialog("权限不足，仅管理员可访问");
+            return;
+        }
         changeContent("score-analysis-panel", "📈 成绩分析");
     }
-    
+
     /**
      * 显示用户管理页面
      */
     @FXML
     public void showUserManagement() {
+        if (!isAdmin()) {
+            MessageDialog.showDialog("权限不足，仅管理员可访问");
+            return;
+        }
         changeContent("user-management-panel", "👥 用户管理");
     }
-    
+
     /**
      * 显示权限设置页面
      */
     @FXML
     public void showPermissionManagement() {
+        if (!isAdmin()) {
+            MessageDialog.showDialog("权限不足，仅管理员可访问");
+            return;
+        }
         changeContent("permission-panel", "🔑 权限设置");
     }
     

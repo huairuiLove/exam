@@ -18,37 +18,37 @@ public class StatisticsController {
     }
 
     @PostMapping("/getMainPageData")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getMainPageData(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getMainPageData(dataRequest);
     }
 
     @PostMapping("/getSystemSummary")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getSystemSummary(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getSystemSummary(dataRequest);
     }
 
     @PostMapping("/getScoreDistribution")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getScoreDistribution(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getScoreDistribution(dataRequest);
     }
 
     @PostMapping("/getClassAvgScores")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getClassAvgScores(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getClassAvgScores(dataRequest);
     }
 
     @PostMapping("/getScoreTrend")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getScoreTrend(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getScoreTrend(dataRequest);
     }
 
     @PostMapping("/getClassStatistics")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getClassStatistics(@Valid @RequestBody DataRequest dataRequest) {
         return statisticsService.getClassStatistics(dataRequest);
     }

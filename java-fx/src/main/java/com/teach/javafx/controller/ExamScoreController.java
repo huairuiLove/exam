@@ -52,12 +52,40 @@ public class ExamScoreController extends ToolController {
         markField.setText(CommonMethod.getString(form,"mark"));
     }
 
+    private Integer getSelectedExamId(){
+        if(examComboBox.getSelectionModel().getSelectedItem()!=null)
+            return Integer.parseInt(examComboBox.getSelectionModel().getSelectedItem().getValue());
+        return null;
+    }
+
     @FXML protected void onQueryButtonClick(){
-        Integer eid=null;
-        if(examComboBox.getSelectionModel().getSelectedItem()!=null)eid=Integer.parseInt(examComboBox.getSelectionModel().getSelectedItem().getValue());
+        Integer eid=getSelectedExamId();
         DataRequest req=new DataRequest();req.add("examId",eid);
         DataResponse res=HttpRequestUtil.request("/api/examScore/getExamScoreList",req);
         if(res!=null&&res.getCode()==0){dataList=(ArrayList<Map>)res.getData();setTableViewData();}
+    }
+
+    @FXML protected void onNewButtonClick(){
+        Integer eid=getSelectedExamId();
+        if(eid==null){MessageDialog.showDialog("请先选择考试");return;}
+        DataRequest req=new DataRequest();req.add("examId",eid);
+        DataResponse res=HttpRequestUtil.request("/api/examRegistration/getUnscoredRegistrationList",req);
+        if(res==null||res.getCode()!=0){MessageDialog.showDialog("获取报名列表失败");return;}
+        ArrayList<Map> regList=(ArrayList<Map>)res.getData();
+        if(regList==null||regList.isEmpty()){MessageDialog.showDialog("该考试所有报名已有成绩");return;}
+        List<String> choices=new ArrayList<>();
+        for(Map m:regList){choices.add(m.get("studentNum")+" - "+m.get("studentName")+" ("+m.get("className")+")");}
+        ChoiceDialog<String> d=new ChoiceDialog<>(choices.get(0),choices);
+        d.setTitle("新建成绩");d.setHeaderText("选择要录入成绩的学生");
+        Optional<String> result=d.showAndWait();
+        if(result.isPresent()){
+            int idx=choices.indexOf(result.get());
+            Map selected=regList.get(idx);
+            selectedRegistrationId=CommonMethod.getInteger(selected,"registrationId");
+            selectedScoreId=null;
+            markField.clear();
+            markField.requestFocus();
+        }
     }
 
     @FXML protected void onSaveButtonClick(){
@@ -79,7 +107,7 @@ public class ExamScoreController extends ToolController {
         else MessageDialog.showDialog(res!=null?res.getMsg():"操作失败");
     }
 
-    @Override public void doNew(){}
+    @Override public void doNew(){onNewButtonClick();}
     @Override public void doSave(){onSaveButtonClick();}
     @Override public void doDelete(){}
 }

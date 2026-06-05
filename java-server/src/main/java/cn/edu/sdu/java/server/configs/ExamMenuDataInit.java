@@ -24,47 +24,53 @@ public class ExamMenuDataInit implements CommandLineRunner {
     public void run(String... args) {
         log.info("=== 考试管理系统菜单初始化开始 ===");
 
-        Optional<MenuInfo> rootMenu = menuInfoRepository.findById(200);
-        if (rootMenu.isPresent()) {
-            log.info("菜单已存在，跳过初始化");
-            return;
-        }
-
-        // 清除旧菜单（仅首次初始化）
+        // 每次启动重新初始化菜单，保证菜单配置正确
         List<MenuInfo> allMenus = menuInfoRepository.findAll();
         if (!allMenus.isEmpty()) {
             log.info("清除旧菜单 {} 条", allMenus.size());
             menuInfoRepository.deleteAll(allMenus);
         }
 
-        // === 一级菜单：基本信息管理 (id=200) ===
-        // userTypeIds: 查询用 LIKE %userTypeId%，所以必须包含角色ID字符串
-        // 空串匹配所有(因为 ?1='' 条件), "1,2,3"匹配所有三种角色
-        createMenu(200, "1,2,3", null, null, "基本信息管理");
-        createMenu(201, "1,2,3", 200, "subject-panel", "科目管理");
-        createMenu(202, "1,2,3", 200, "exam-room-panel", "考场管理");
-        createMenu(203, "1,2", 200, "question-panel", "题库管理");
-        createMenu(204, "1,2,3", 200, "student-panel", "学生管理");
-        createMenu(205, "1,2,3", 200, "course-panel", "课程管理");
+        // === 管理员菜单：基本信息管理 (id=200) ===
+        createMenu(200, "1", null, null, "基本信息管理");
+        createMenu(201, "1", 200, "subject-panel", "科目管理");
+        createMenu(202, "1", 200, "exam-room-panel", "考场管理");
+        createMenu(203, "1", 200, "question-panel", "题库管理");
+        createMenu(204, "1", 200, "student-panel", "学生管理");
+        createMenu(205, "1", 200, "course-panel", "课程管理");
 
-        // === 一级菜单：学生事务 (id=230) ===
-        createMenu(230, "1,2,3", null, null, "学生事务");
-        createMenu(231, "1,2,3", 230, "student-leave-panel", "请假管理");
-        createMenu(232, "1,2", 230, "honor-panel", "荣誉奖励");
-        createMenu(233, "1,2", 230, "practice-panel", "社会实践");
-        createMenu(234, "1,2,3", 230, "consumption-panel", "消费记录");
+        // === 管理员菜单：考试管理 (id=210) ===
+        createMenu(210, "1", null, null, "考试管理");
+        createMenu(211, "1", 210, "exam-panel", "考试管理");
+        createMenu(213, "1", 210, "exam-room-plan-panel", "考场安排");
 
-        // === 一级菜单：考试管理 (id=210) ===
-        createMenu(210, "1,2,3", null, null, "考试管理");
-        createMenu(211, "1,2", 210, "exam-panel", "考试管理");
-        createMenu(212, "1,2", 210, "exam-question-panel", "试卷管理");
-        createMenu(213, "1,2", 210, "exam-room-plan-panel", "考场安排");
+        // === 管理员菜单：报名与成绩 (id=220) ===
+        createMenu(220, "1", null, null, "报名与成绩");
+        createMenu(221, "1", 220, "exam-registration-panel", "考试报名");
+        createMenu(222, "1", 220, "exam-score-panel", "成绩管理");
+        createMenu(223, "1", 220, "exam-statistics-panel", "考试统计");
 
-        // === 一级菜单：报名与成绩 (id=220) ===
-        createMenu(220, "1,2,3", null, null, "报名与成绩");
-        createMenu(221, "1,2,3", 220, "exam-registration-panel", "考试报名");
-        createMenu(222, "1,2", 220, "exam-score-panel", "成绩管理");
-        createMenu(223, "1,2,3", 220, "exam-statistics-panel", "考试统计");
+        // === 管理员菜单：学工管理 (id=230) ===
+        createMenu(230, "1", null, null, "学工管理");
+        createMenu(231, "1", 230, "student-leave-panel", "请假管理");
+        createMenu(232, "1", 230, "honor-panel", "荣誉管理");
+        createMenu(233, "1", 230, "consumption-panel", "消费记录");
+        createMenu(234, "1", 230, "social-practice-panel", "社会实践");
+
+        // === 教师菜单：监考工作 (id=250) ===
+        createMenu(250, "3", null, null, "监考工作");
+        createMenu(251, "3", 250, "exam-room-plan-panel", "考场安排");
+
+        // === 教师菜单：授课工作 (id=255) ===
+        createMenu(255, "3", null, null, "授课工作");
+        createMenu(256, "3", 255, "course-panel", "我的课程");
+        createMenu(257, "3", 255, "exam-score-panel", "成绩录入");
+
+        // === 学生菜单：学习服务 (id=240) ===
+        createMenu(240, "2", null, null, "学习服务");
+        createMenu(241, "2", 240, "course-selection-panel", "选课管理");
+        createMenu(242, "2", 240, "exam-score-panel", "我的成绩");
+        createMenu(243, "2", 240, "student-leave-panel", "请假申请");
 
         log.info("=== 考试管理系统菜单初始化完成 ===");
     }

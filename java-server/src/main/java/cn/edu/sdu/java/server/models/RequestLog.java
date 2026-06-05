@@ -13,6 +13,7 @@ import lombok.Setter;
 public class RequestLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "log_id")
     private Integer id;
     @Size(max = 100)
     private String url;

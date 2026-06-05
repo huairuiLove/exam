@@ -21,8 +21,10 @@ public class Course {
     @Size(max = 60)
     private String name;
 
-    @Size(max = 40)
-    private String teacher;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "teacher_id")
+    @JsonIgnore
+    private Person teacher;
 
     private Double credit;
 

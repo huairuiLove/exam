@@ -15,7 +15,7 @@ public class ExamStatisticsController {
     public ExamStatisticsController(ExamStatisticsService examStatisticsService) { this.examStatisticsService = examStatisticsService; }
 
     @PostMapping("/getExamStatisticsList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getExamStatisticsList(@Valid @RequestBody DataRequest dataRequest) { return examStatisticsService.getExamStatisticsList(dataRequest); }
 
     @PostMapping("/doExamStatistics")

@@ -38,4 +38,10 @@ public class Student {
     @Size(max = 50)
     private String className;
 
+    @Size(max = 10)
+    private String grade;
+
+    @Size(max = 10)
+    private String politicsStatus;
+
 }

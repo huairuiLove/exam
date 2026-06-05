@@ -16,7 +16,7 @@ public class ExamRoomPlanController {
     public ExamRoomPlanController(ExamRoomPlanService examRoomPlanService) { this.examRoomPlanService = examRoomPlanService; }
 
     @PostMapping("/getExamRoomPlanList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER') or hasRole('STUDENT')")
     public DataResponse getExamRoomPlanList(@Valid @RequestBody DataRequest dataRequest) { return examRoomPlanService.getExamRoomPlanList(dataRequest); }
 
     @PostMapping("/examRoomPlanSave")
@@ -28,6 +28,6 @@ public class ExamRoomPlanController {
     public DataResponse examRoomPlanDelete(@Valid @RequestBody DataRequest dataRequest) { return examRoomPlanService.examRoomPlanDelete(dataRequest); }
 
     @PostMapping("/getInvigilatorOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public OptionItemList getInvigilatorOptionItemList(@Valid @RequestBody DataRequest dataRequest) { return examRoomPlanService.getInvigilatorOptionItemList(dataRequest); }
 }

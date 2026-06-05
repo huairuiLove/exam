@@ -51,6 +51,7 @@ public class InitialDataInit implements CommandLineRunner {
     private final ModifyLogRepository modifyLogRepository;
     private final RequestLogRepository requestLogRepository;
     private final ExamStatisticsRepository examStatisticsRepository;
+    private final SubjectMajorGradeRepository subjectMajorGradeRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.init-data.enabled:true}")
@@ -83,6 +84,7 @@ public class InitialDataInit implements CommandLineRunner {
                         ModifyLogRepository modifyLogRepository,
                         RequestLogRepository requestLogRepository,
                         ExamStatisticsRepository examStatisticsRepository,
+                        SubjectMajorGradeRepository subjectMajorGradeRepository,
                         PasswordEncoder passwordEncoder) {
         this.systemInfoRepository = systemInfoRepository;
         this.personRepository = personRepository;
@@ -109,6 +111,7 @@ public class InitialDataInit implements CommandLineRunner {
         this.modifyLogRepository = modifyLogRepository;
         this.requestLogRepository = requestLogRepository;
         this.examStatisticsRepository = examStatisticsRepository;
+        this.subjectMajorGradeRepository = subjectMajorGradeRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -229,13 +232,14 @@ public class InitialDataInit implements CommandLineRunner {
         List<Question> questions = seedQuestions(subjects);
         seedStudents(100);
         List<Student> students = studentRepository.findAll();
+        seedSubjectMajorGrades(subjects);
 
         List<Exam> exams = seedExams(subjects, teachers);
         List<ExamRoomPlan> plans = seedExamRoomPlans(exams, rooms, teachers);
         seedExamQuestions(exams, questions);
         List<ExamRegistration> registrations = seedRegistrations(students, exams, plans);
         seedScores(registrations, teachers);
-        seedCourses(subjects);
+        seedCourses(subjects, teachers);
         seedStudentAffairs(students);
         seedStatisticsDays();
         seedFamilyMembers(students);
@@ -516,6 +520,25 @@ public class InitialDataInit implements CommandLineRunner {
         return subjects;
     }
 
+    private void seedSubjectMajorGrades(List<Subject> subjects) {
+        if (!subjectMajorGradeRepository.findAll().isEmpty()) return;
+        String[][] majorGrades = {
+                {"软件工程", "2021"}, {"软件工程", "2022"}, {"软件工程", "2023"},
+                {"计算机科学与技术", "2021"}, {"计算机科学与技术", "2022"}, {"计算机科学与技术", "2023"},
+                {"数据科学与大数据", "2021"}, {"数据科学与大数据", "2022"},
+                {"人工智能", "2022"}, {"人工智能", "2023"}
+        };
+        for (Subject subj : subjects) {
+            for (String[] mg : majorGrades) {
+                SubjectMajorGrade smg = new SubjectMajorGrade();
+                smg.setSubject(subj);
+                smg.setMajor(mg[0]);
+                smg.setGrade(mg[1]);
+                subjectMajorGradeRepository.save(smg);
+            }
+        }
+    }
+
     private List<ExamRoom> seedExamRooms(int count) {
         List<ExamRoom> rooms = new ArrayList<>();
         String[] buildings = {"教学楼A", "教学楼B", "实验楼C", "综合楼D"};
@@ -541,7 +564,7 @@ public class InitialDataInit implements CommandLineRunner {
                 q.setSubject(subject);
                 int type = 1 + random.nextInt(3);
                 q.setType(type);
-                q.setDifficulty(1 + random.nextInt(3));
+                q.setDifficulty(new String[]{"easy","medium","hard","hard"}[random.nextInt(4)]);
                 q.setScore(type == 3 ? 2.0 : 5.0);
                 if (type == 1 || type == 2) {
                     q.setContent(subject.getName() + " 第" + i + "题：以下说法正确的是？");
@@ -799,7 +822,7 @@ public class InitialDataInit implements CommandLineRunner {
         }
     }
 
-    private void seedCourses(List<Subject> subjects) {
+    private void seedCourses(List<Subject> subjects, List<Person> teachers) {
         String[] semesters = currentSemesters();
         int idx = 0;
         for (Subject subject : subjects) {
@@ -807,7 +830,7 @@ public class InitialDataInit implements CommandLineRunner {
                 Course c = new Course();
                 c.setNum("C-" + subject.getNum() + "-" + semester.replace("-", ""));
                 c.setName(subject.getName());
-                c.setTeacher(courseTeacherName(idx));
+                if (!teachers.isEmpty()) c.setTeacher(teachers.get(idx % teachers.size()));
                 c.setCredit(subject.getCredit());
                 c.setHours(subject.getCredit() != null ? (int) (subject.getCredit() * 16) : 48);
                 c.setSemester(semester);
@@ -817,11 +840,6 @@ public class InitialDataInit implements CommandLineRunner {
                 idx++;
             }
         }
-    }
-
-    private String courseTeacherName(int idx) {
-        String[] teachers = {"张老师", "李老师", "王老师", "赵老师", "刘老师"};
-        return teachers[idx % teachers.length];
     }
 
     private void seedStudentAffairs(List<Student> students) {

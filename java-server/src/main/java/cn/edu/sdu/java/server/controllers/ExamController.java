@@ -16,7 +16,7 @@ public class ExamController {
     public ExamController(ExamService examService) { this.examService = examService; }
 
     @PostMapping("/getExamList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER') or hasRole('STUDENT')")
     public DataResponse getExamList(@Valid @RequestBody DataRequest dataRequest) { return examService.getExamList(dataRequest); }
 
     @PostMapping("/examSave")
@@ -44,10 +44,10 @@ public class ExamController {
     public DataResponse examEnd(@Valid @RequestBody DataRequest dataRequest) { return examService.examEnd(dataRequest); }
 
     @PostMapping("/getExamOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
     public OptionItemList getExamOptionItemList(@Valid @RequestBody DataRequest dataRequest) { return examService.getExamOptionItemList(dataRequest); }
 
     @PostMapping("/getActiveExamCount")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getActiveExamCount(@Valid @RequestBody DataRequest dataRequest) { return examService.getActiveExamCount(dataRequest); }
 }

@@ -6,18 +6,21 @@ import cn.edu.sdu.java.server.payload.request.DataRequest;
 import cn.edu.sdu.java.server.payload.response.DataResponse;
 import cn.edu.sdu.java.server.payload.response.OptionItem;
 import cn.edu.sdu.java.server.payload.response.OptionItemList;
+import cn.edu.sdu.java.server.repositorys.ExamQuestionRepository;
 import cn.edu.sdu.java.server.repositorys.QuestionRepository;
 import cn.edu.sdu.java.server.repositorys.SubjectRepository;
 import cn.edu.sdu.java.server.util.CommonMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
 public class QuestionService {
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
-    public QuestionService(QuestionRepository questionRepository, SubjectRepository subjectRepository) {
-        this.questionRepository = questionRepository; this.subjectRepository = subjectRepository;
+    private final ExamQuestionRepository examQuestionRepository;
+    public QuestionService(QuestionRepository questionRepository, SubjectRepository subjectRepository, ExamQuestionRepository examQuestionRepository) {
+        this.questionRepository = questionRepository; this.subjectRepository = subjectRepository; this.examQuestionRepository = examQuestionRepository;
     }
 
     public DataResponse getQuestionList(DataRequest dataRequest) {
@@ -47,7 +50,7 @@ public class QuestionService {
     }
 
     private String getTypeName(Integer t){ if(t==null)return ""; return switch(t){case 1->"单选";case 2->"多选";case 3->"判断";case 4->"简答";default->"未知";}; }
-    private String getDifficultyName(Integer d){ if(d==null)return ""; return switch(d){case 1->"容易";case 2->"中等";case 3->"困难";default->"未知";}; }
+    private String getDifficultyName(String d){ if(d==null)return ""; return switch(d.toLowerCase()){case "easy","1"->"容易";case "medium","2"->"中等";case "hard","3"->"困难";default->"未知";}; }
 
     public DataResponse questionSave(DataRequest dataRequest) {
         Integer questionId=dataRequest.getInteger("questionId");
@@ -66,14 +69,18 @@ public class QuestionService {
         String sc=CommonMethod.getString(form,"score");
         if(sc!=null&&!sc.isEmpty()){try{q.setScore(Double.parseDouble(sc));}catch(Exception e){}}
         String df=CommonMethod.getString(form,"difficulty");
-        if(df!=null&&!df.isEmpty()){try{q.setDifficulty(Integer.parseInt(df));}catch(Exception e){}}
+        if(df!=null&&!df.isEmpty()){q.setDifficulty(df);}
         questionRepository.save(q);
         return CommonMethod.getReturnData(q.getQuestionId());
     }
 
+    @Transactional
     public DataResponse questionDelete(DataRequest dataRequest) {
         Integer questionId=dataRequest.getInteger("questionId");
-        if(questionId!=null) questionRepository.deleteById(questionId);
+        if(questionId!=null) {
+            examQuestionRepository.deleteByQuestionQuestionId(questionId);
+            questionRepository.deleteById(questionId);
+        }
         return CommonMethod.getReturnMessageOK();
     }
 

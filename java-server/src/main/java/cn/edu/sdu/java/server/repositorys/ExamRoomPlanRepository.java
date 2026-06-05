@@ -21,4 +21,7 @@ public interface ExamRoomPlanRepository extends JpaRepository<ExamRoomPlan, Inte
 
     @Query("select count(er) from ExamRegistration er where er.plan.planId=?1")
     long countRegistrationByPlanId(Integer planId);
+
+    @Query("from ExamRoomPlan where invigilator.personId=?1 order by planId")
+    List<ExamRoomPlan> findByInvigilatorPersonId(Integer personId);
 }

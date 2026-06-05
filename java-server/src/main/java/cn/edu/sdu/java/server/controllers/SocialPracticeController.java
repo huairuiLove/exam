@@ -18,13 +18,13 @@ public class SocialPracticeController {
     }
 
     @PostMapping("/getPracticeList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getPracticeList(@Valid @RequestBody DataRequest dataRequest) {
         return socialPracticeService.getPracticeList(dataRequest);
     }
 
     @PostMapping("/practiceSave")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse practiceSave(@Valid @RequestBody DataRequest dataRequest) {
         return socialPracticeService.practiceSave(dataRequest);
     }

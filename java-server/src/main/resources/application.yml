@@ -9,16 +9,16 @@ spring:
   application:
     name: java-server
   datasource:
-    # H2 内嵌数据库 - 文件持久化，MySQL 兼容模式
-    url: jdbc:h2:file:./data/exam;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=DAY,VALUE,YEAR,USER
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-    # MySQL 配置（如需切换回 MySQL，取消注释下面三行并注释上面四行）
-#    url: jdbc:mysql://202.194.14.120:3306/java_1_02?allowPublicKeyRetrieval=true&useSSL=false
-#    username: java_1_02
-#    password: JavaP102@
-#    driver-class-name: com.mysql.cj.jdbc.Driver
+    # MySQL 云端数据库
+    url: jdbc:mysql://202.194.14.120:3306/java_1_02?allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: java_1_02
+    password: JavaP102@
+    # H2 本地数据库（如需切回本地调试，取消注释下面四行并注释上面四行）
+#    url: jdbc:h2:file:./data/exam;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=DAY,VALUE,YEAR,USER
+#    driver-class-name: org.h2.Driver
+#    username: sa
+#    password:
     hikari:
       minimum-idle: 1
       maximum-pool-size: 2

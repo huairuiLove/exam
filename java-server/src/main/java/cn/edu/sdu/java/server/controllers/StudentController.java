@@ -109,44 +109,44 @@ public class StudentController {
         FamilyMember
      */
     @PostMapping("/getFamilyMemberList")
-    @PreAuthorize(" hasRole('ADMIN') or  hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getFamilyMemberList(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.getFamilyMemberList(dataRequest);
     }
 
     @PostMapping("/familyMemberSave")
-    @PreAuthorize(" hasRole('ADMIN') or  hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse familyMemberSave(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.familyMemberSave(dataRequest);
     }
 
     @PostMapping("/familyMemberDelete")
-    @PreAuthorize(" hasRole('ADMIN') or  hasRole('STUDENT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse familyMemberDelete(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.familyMemberDelete(dataRequest);
     }
 
 
     @PostMapping("/getStudentIntroduceData")
-    @PreAuthorize("hasRole('STUDENT') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getStudentIntroduceData(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.getStudentIntroduceData(dataRequest);
     }
 
     @PostMapping("/getStudentOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public cn.edu.sdu.java.server.payload.response.OptionItemList getStudentOptionItemList(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.getStudentOptionItemList(dataRequest);
     }
 
     @PostMapping("/getStudentCount")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getStudentCount(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.getStudentCount(dataRequest);
     }
 
     @PostMapping("/getClassOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public cn.edu.sdu.java.server.payload.response.OptionItemList getClassOptionItemList(@Valid @RequestBody DataRequest dataRequest) {
         return studentService.getClassOptionItemList(dataRequest);
     }

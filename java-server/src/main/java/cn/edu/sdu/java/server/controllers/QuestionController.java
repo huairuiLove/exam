@@ -16,11 +16,11 @@ public class QuestionController {
     public QuestionController(QuestionService questionService) { this.questionService = questionService; }
 
     @PostMapping("/getQuestionList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse getQuestionList(@Valid @RequestBody DataRequest dataRequest) { return questionService.getQuestionList(dataRequest); }
 
     @PostMapping("/questionSave")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public DataResponse questionSave(@Valid @RequestBody DataRequest dataRequest) { return questionService.questionSave(dataRequest); }
 
     @PostMapping("/questionDelete")
@@ -28,6 +28,6 @@ public class QuestionController {
     public DataResponse questionDelete(@Valid @RequestBody DataRequest dataRequest) { return questionService.questionDelete(dataRequest); }
 
     @PostMapping("/getQuestionOptionItemList")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT') or hasRole('TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public OptionItemList getQuestionOptionItemList(@Valid @RequestBody DataRequest dataRequest) { return questionService.getQuestionOptionItemList(dataRequest); }
 }

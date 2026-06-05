@@ -117,4 +117,33 @@ public class StudentLeaveService {
         studentLeaveRepository.save(l);
         return CommonMethod.getReturnMessageOK();
     }
+
+    /** 学生查看自己的请假列表 */
+    public DataResponse getMyLeaveList(DataRequest dataRequest) {
+        Integer personId = CommonMethod.getPersonId();
+        if (personId == null) return CommonMethod.getReturnMessageError("未登录");
+        List<StudentLeave> list = studentLeaveRepository.findByStudentPersonId(personId);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        for (StudentLeave l : list) {
+            dataList.add(toMap(l));
+        }
+        return CommonMethod.getReturnData(dataList);
+    }
+
+    /** 学生自己申请请假 */
+    public DataResponse applyLeave(DataRequest dataRequest) {
+        Integer personId = CommonMethod.getPersonId();
+        if (personId == null) return CommonMethod.getReturnMessageError("未登录");
+        Optional<Student> sOp = studentRepository.findById(personId);
+        if (sOp.isEmpty()) return CommonMethod.getReturnMessageError("学生信息不存在");
+        StudentLeave l = new StudentLeave();
+        l.setStudent(sOp.get());
+        l.setStartDate(dataRequest.getString("startDate"));
+        l.setEndDate(dataRequest.getString("endDate"));
+        l.setReason(dataRequest.getString("reason"));
+        l.setState(0);
+        l.setApplyTime(DateTimeTool.parseDateTime(new Date()));
+        studentLeaveRepository.save(l);
+        return CommonMethod.getReturnMessageOK();
+    }
 }

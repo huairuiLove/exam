@@ -28,4 +28,7 @@ public interface ExamRegistrationRepository extends JpaRepository<ExamRegistrati
 
     @Query("select count(er) from ExamRegistration er where er.registerTime like ?1%")
     long countByRegisterTimeStartingWith(String datePrefix);
+
+    @Query("from ExamRegistration r where r.exam.examId=?1 and r.state=1 and r.registrationId not in (select s.registration.registrationId from ExamScore s where s.registration is not null)")
+    List<ExamRegistration> findUnscoredByExamId(Integer examId);
 }
