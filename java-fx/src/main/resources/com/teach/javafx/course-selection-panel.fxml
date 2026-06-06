@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.teach.javafx.controller.CourseSelectionController">
+   <top>
+       <HBox alignment="CENTER_LEFT" spacing="5">
+           <children>
+               <FlowPane prefHeight="40" prefWidth="600">
+                   <children>
+                       <Label text="可选科目列表">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="10" top="8"/></FlowPane.margin>
+                       </Label>
+                       <Button mnemonicParsing="false" onAction="#onRefreshClick" text="刷新">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onSelectClick" text="选课" style="-fx-base:#4CAF50;">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                       <Button mnemonicParsing="false" onAction="#onUnselectClick" text="退课" style="-fx-base:#f44336;">
+                           <FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin>
+                       </Button>
+                   </children>
+               </FlowPane>
+           </children>
+           <padding><Insets bottom="3" left="3" right="3" top="3"/></padding>
+       </HBox>
+   </top>
+   <center>
+      <SplitPane dividerPositions="0.6">
+        <items>
+            <TableView fx:id="availableTable">
+                <columns>
+                    <TableColumn fx:id="availNumColumn" prefWidth="80" text="科目编号"/>
+                    <TableColumn fx:id="availNameColumn" prefWidth="150" text="科目名称"/>
+                    <TableColumn fx:id="availCreditColumn" prefWidth="60" text="学分"/>
+                    <TableColumn fx:id="availStatusColumn" prefWidth="80" text="状态"/>
+                </columns>
+            </TableView>
+            <VBox alignment="TOP_CENTER" spacing="12">
+                <padding><Insets bottom="15" left="15" right="15" top="15"/></padding>
+                <Label text="已选科目" style="-fx-font-size:14px;-fx-font-weight:bold;"/>
+                <TableView fx:id="selectedTable">
+                    <columns>
+                        <TableColumn fx:id="selNumColumn" prefWidth="80" text="科目编号"/>
+                        <TableColumn fx:id="selNameColumn" prefWidth="120" text="科目名称"/>
+                        <TableColumn fx:id="selCreditColumn" prefWidth="50" text="学分"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </items>
+      </SplitPane>
+   </center>
+</BorderPane>

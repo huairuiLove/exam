@@ -103,7 +103,7 @@
     <bottom>
         <HBox alignment="CENTER" styleClass="login-footer">
             <padding><Insets top="10" bottom="10"/></padding>
-            <Label text="© 2024 山东大学 软件学院 版权所有 | 考试管理系统 v1.0" styleClass="login-copyright">
+            <Label text="© 2026 山东大学 软件学院 版权所有 | 考试管理系统 v1.0" styleClass="login-copyright">
                 <font><Font size="11"/></font>
             </Label>
         </HBox>

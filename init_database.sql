@@ -17,6 +17,14 @@ DROP TABLE IF EXISTS exam_question;
 DROP TABLE IF EXISTS exam;
 DROP TABLE IF EXISTS question;
 DROP TABLE IF EXISTS exam_room;
+DROP TABLE IF EXISTS student_subject;
+DROP TABLE IF EXISTS student_course;
+DROP TABLE IF EXISTS subject_major_grade;
+DROP TABLE IF EXISTS student_leave;
+DROP TABLE IF EXISTS honor;
+DROP TABLE IF EXISTS social_practice;
+DROP TABLE IF EXISTS consumption;
+DROP TABLE IF EXISTS course;
 DROP TABLE IF EXISTS subject;
 DROP TABLE IF EXISTS student;
 DROP TABLE IF EXISTS teacher;
@@ -484,6 +492,54 @@ INSERT INTO menu_info (parent_id, menu_name, menu_title, menu_url, menu_icon, so
 (6, 'exam-score-panel', '成绩管理', 'exam-score-panel', 'edit', 3, 1),
 (0, 'statistics', '统计分析', NULL, 'chart', 3, 1),
 (10, 'system-summary-panel', '数据概览', 'system-summary-panel', 'dashboard', 1, 1);
+
+-- ============================================
+-- 8.5 选课系统相关表
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS subject_major_grade (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    subject_id INT NOT NULL COMMENT '科目ID',
+    major VARCHAR(50) NOT NULL COMMENT '专业',
+    grade VARCHAR(10) NOT NULL COMMENT '年级',
+    FOREIGN KEY (subject_id) REFERENCES subject(subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='科目-专业-年级对照表';
+
+CREATE TABLE IF NOT EXISTS student_subject (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    student_id INT NOT NULL COMMENT '学生ID',
+    subject_id INT NOT NULL COMMENT '科目ID',
+    FOREIGN KEY (student_id) REFERENCES student(person_id),
+    FOREIGN KEY (subject_id) REFERENCES subject(subject_id),
+    UNIQUE KEY uk_student_subject (student_id, subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生选课表';
+
+-- 8.5.1 科目-专业-年级对照数据
+-- 所有科目开放给所有专业和年级
+INSERT INTO subject_major_grade (subject_id, major, grade) VALUES
+(1, '软件工程', '2021'),
+(1, '计算机科学与技术', '2021'),
+(1, '人工智能', '2021'),
+(2, '软件工程', '2021'),
+(2, '计算机科学与技术', '2021'),
+(2, '人工智能', '2021'),
+(3, '软件工程', '2021'),
+(3, '计算机科学与技术', '2021'),
+(3, '人工智能', '2021'),
+(4, '软件工程', '2021'),
+(4, '计算机科学与技术', '2021'),
+(4, '人工智能', '2021'),
+(5, '软件工程', '2021'),
+(5, '计算机科学与技术', '2021'),
+(5, '人工智能', '2021');
+
+-- 8.5.2 学生选课数据
+INSERT INTO student_subject (student_id, subject_id) VALUES
+(4, 1), (4, 2), (4, 3),
+(5, 1), (5, 3), (5, 5),
+(6, 2), (6, 4), (6, 5),
+(7, 1), (7, 4),
+(8, 2), (8, 3), (8, 5);
 
 -- ============================================
 -- 9. 验证数据
