@@ -39,7 +39,13 @@ public class ExamScoreController extends ToolController {
         DataResponse examRes=HttpRequestUtil.request("/api/exam/getExamList",req);
         if(examRes!=null&&examRes.getCode()==0){
             ArrayList<Map> maps=(ArrayList<Map>)examRes.getData();
-            for(Map m:maps){examList.add(new OptionItem(CommonMethod.getInteger(m,"examId"),CommonMethod.getInteger(m,"examId")+"",CommonMethod.getString(m,"name")));}
+            for(Map m:maps){
+                String subjectName=CommonMethod.getString(m,"subjectName");
+                String name=CommonMethod.getString(m,"name");
+                String examDate=CommonMethod.getString(m,"examDate");
+                String label=(!subjectName.isEmpty()?subjectName+" - ":"")+name+(!examDate.isEmpty()?" ("+examDate+")":"");
+                examList.add(new OptionItem(CommonMethod.getInteger(m,"examId"),CommonMethod.getInteger(m,"examId")+"",label));
+            }
         }examComboBox.getItems().addAll(examList);
         onQueryButtonClick();
     }

@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS student_subject;
 DROP TABLE IF EXISTS student_course;
 DROP TABLE IF EXISTS subject_major_grade;
 DROP TABLE IF EXISTS student_leave;
+DROP TABLE IF EXISTS teacher_leave;
 DROP TABLE IF EXISTS honor;
 DROP TABLE IF EXISTS social_practice;
 DROP TABLE IF EXISTS consumption;
@@ -263,6 +264,19 @@ CREATE TABLE student_leave (
     note VARCHAR(200) COMMENT '备注',
     FOREIGN KEY (person_id) REFERENCES student(person_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='请假表';
+
+CREATE TABLE teacher_leave (
+    leave_id INT PRIMARY KEY AUTO_INCREMENT COMMENT '请假ID',
+    teacher_id INT NOT NULL COMMENT '教师ID',
+    start_date VARCHAR(20) COMMENT '开始日期',
+    end_date VARCHAR(20) COMMENT '结束日期',
+    reason VARCHAR(500) COMMENT '请假原因',
+    state INT DEFAULT 0 COMMENT '状态0待审核1通过2拒绝',
+    apply_time VARCHAR(30) COMMENT '申请时间',
+    approve_time VARCHAR(30) COMMENT '审批时间',
+    note VARCHAR(200) COMMENT '备注',
+    FOREIGN KEY (teacher_id) REFERENCES teacher(person_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='教师请假表';
 
 CREATE TABLE honor (
     honor_id INT PRIMARY KEY AUTO_INCREMENT COMMENT '荣誉ID',

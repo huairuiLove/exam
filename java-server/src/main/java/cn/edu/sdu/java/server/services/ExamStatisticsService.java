@@ -47,7 +47,7 @@ public class ExamStatisticsService {
     }
 
     public DataResponse doExamStatistics(DataRequest dataRequest) {
-        List<Exam> exams = examRepository.findByState(4);
+        List<Exam> exams = examRepository.findAll();
         for (Exam exam : exams) {
             recalculateForExam(exam);
         }

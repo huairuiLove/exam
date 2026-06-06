@@ -6,10 +6,10 @@
    <top>
        <HBox alignment="CENTER_LEFT" spacing="5">
            <FlowPane prefHeight="40" prefWidth="350">
-               <Button onAction="#onApplyButtonClick" text="申请请假"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
-               <Button onAction="#onApproveButtonClick" text="批准"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
-               <Button onAction="#onRejectButtonClick" text="拒绝"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
-               <Button onAction="#onDeleteButtonClick" text="删除"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button fx:id="applyButton" onAction="#onApplyButtonClick" text="申请请假"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button fx:id="approveButton" onAction="#onApproveButtonClick" text="批准"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button fx:id="rejectButton" onAction="#onRejectButtonClick" text="拒绝"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
+               <Button fx:id="deleteButton" onAction="#onDeleteButtonClick" text="删除"><FlowPane.margin><Insets bottom="5" left="5" right="5" top="5"/></FlowPane.margin></Button>
            </FlowPane>
            <Pane HBox.hgrow="ALWAYS"/>
            <FlowPane alignment="TOP_RIGHT" prefHeight="40" prefWidth="350">
@@ -52,7 +52,7 @@
                         <TextArea fx:id="reasonArea" prefHeight="80" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                     </children>
                 </GridPane>
-                <Button onAction="#onSaveButtonClick" text="提交申请"/>
+                <Button fx:id="saveButton" onAction="#onSaveButtonClick" text="提交申请"/>
             </VBox>
         </items>
       </SplitPane>

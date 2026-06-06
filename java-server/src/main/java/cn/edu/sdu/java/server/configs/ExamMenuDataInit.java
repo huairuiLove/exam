@@ -52,10 +52,11 @@ public class ExamMenuDataInit implements CommandLineRunner {
 
         // === 管理员菜单：学工管理 (id=230) ===
         createMenu(230, "1", null, null, "学工管理");
-        createMenu(231, "1", 230, "student-leave-panel", "请假管理");
+        createMenu(231, "1", 230, "student-leave-panel", "请假管理(学生)");
         createMenu(232, "1", 230, "honor-panel", "荣誉管理");
         createMenu(233, "1", 230, "consumption-panel", "消费记录");
         createMenu(234, "1", 230, "social-practice-panel", "社会实践");
+        createMenu(235, "1", 230, "teacher-leave-panel", "请假管理(教师)");
 
         // === 教师菜单：监考工作 (id=250) ===
         createMenu(250, "3", null, null, "监考工作");
