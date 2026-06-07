@@ -52,6 +52,7 @@ public class InitialDataInit implements CommandLineRunner {
     private final RequestLogRepository requestLogRepository;
     private final ExamStatisticsRepository examStatisticsRepository;
     private final SubjectMajorGradeRepository subjectMajorGradeRepository;
+    private final StudentSubjectRepository studentSubjectRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.init-data.enabled:true}")
@@ -85,6 +86,7 @@ public class InitialDataInit implements CommandLineRunner {
                         RequestLogRepository requestLogRepository,
                         ExamStatisticsRepository examStatisticsRepository,
                         SubjectMajorGradeRepository subjectMajorGradeRepository,
+                        StudentSubjectRepository studentSubjectRepository,
                         PasswordEncoder passwordEncoder) {
         this.systemInfoRepository = systemInfoRepository;
         this.personRepository = personRepository;
@@ -112,6 +114,7 @@ public class InitialDataInit implements CommandLineRunner {
         this.requestLogRepository = requestLogRepository;
         this.examStatisticsRepository = examStatisticsRepository;
         this.subjectMajorGradeRepository = subjectMajorGradeRepository;
+        this.studentSubjectRepository = studentSubjectRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -129,6 +132,7 @@ public class InitialDataInit implements CommandLineRunner {
                 markSeeded();
                 log.info("=== 基础数据初始化完成 ===");
             }
+            repairData();
             syncDataTimes();
             log.info("业务数据时间已同步，基准日期: {}", todayStr);
         } catch (Exception e) {
@@ -251,6 +255,81 @@ public class InitialDataInit implements CommandLineRunner {
         log.info("基础数据: 科目{} 题目{} 学生{} 考试{} 报名{} 成绩{}",
                 subjects.size(), questions.size(), students.size(), exams.size(),
                 registrations.size(), examScoreRepository.count());
+    }
+
+    /** 每次启动都执行的数据修复：补年级、补新科目的映射、确保测试账号可用 */
+    private void repairData() {
+        fillStudentGrades();
+        repairSubjectMajorGrades();
+        ensureStudentCanSelectCourses();
+    }
+
+    /** 确保 S20220001 等测试学生能正常选课 */
+    private void ensureStudentCanSelectCourses() {
+        // 找到 S20220001
+        var sOp = personRepository.findByNum("S20220001");
+        if (sOp.isEmpty()) {
+            log.warn("S20220001 不存在，跳过选课数据修复");
+            return;
+        }
+        Person person = sOp.get();
+        var studentOp = studentRepository.findById(person.getPersonId());
+        if (studentOp.isEmpty()) {
+            // S20220001 存在 person 但没有 student 记录，补建
+            log.warn("S20220001 缺少学生记录，正在补建");
+            Student s = new Student();
+            s.setPerson(person);
+            s.setMajor("软件工程");
+            s.setClassName("软件2022级1班");
+            s.setGrade("2022");
+            studentRepository.save(s);
+        } else {
+            Student s = studentOp.get();
+            // 确保 major/grade 不为空
+            boolean changed = false;
+            if (s.getMajor() == null || s.getMajor().isEmpty()) { s.setMajor("软件工程"); changed = true; }
+            if (s.getClassName() == null || s.getClassName().isEmpty()) { s.setClassName("软件2022级1班"); changed = true; }
+            if (s.getGrade() == null || s.getGrade().isEmpty()) { s.setGrade("2022"); changed = true; }
+            if (changed) studentRepository.save(s);
+        }
+        log.info("S20220001 学生数据已确保正确 (major=软件工程, grade=2022)");
+
+        // 确保 subject_major_grade 有 软件工程/2022 的映射
+        var existing = subjectMajorGradeRepository.findByMajorAndGrade("软件工程", "2022");
+        List<Subject> subjects = subjectRepository.findAll();
+        int smgAdded = 0;
+        for (Subject subj : subjects) {
+            boolean has = existing.stream().anyMatch(e -> e.getSubject().getSubjectId().equals(subj.getSubjectId()));
+            if (!has) {
+                SubjectMajorGrade smg = new SubjectMajorGrade();
+                smg.setSubject(subj);
+                smg.setMajor("软件工程");
+                smg.setGrade("2022");
+                subjectMajorGradeRepository.save(smg);
+                smgAdded++;
+            }
+        }
+        if (smgAdded > 0) log.info("补建了 {} 条 软件工程/2022 科目映射", smgAdded);
+
+        // 为 S20220001 预置一些选课数据，确保选课面板有内容
+        var student = studentRepository.findById(person.getPersonId()).orElse(null);
+        if (student != null) {
+            int preSelected = 0;
+            for (Subject subj : subjects) {
+                if (preSelected >= 4) break; // 预选4门
+                boolean already = studentSubjectRepository
+                        .findByStudentPersonIdAndSubjectSubjectId(student.getPersonId(), subj.getSubjectId())
+                        .isPresent();
+                if (!already) {
+                    StudentSubject ss = new StudentSubject();
+                    ss.setStudent(student);
+                    ss.setSubject(subj);
+                    studentSubjectRepository.save(ss);
+                    preSelected++;
+                }
+            }
+            if (preSelected > 0) log.info("为 S20220001 预置了 {} 门选课", preSelected);
+        }
     }
 
     private void markSeeded() {
@@ -525,22 +604,26 @@ public class InitialDataInit implements CommandLineRunner {
     }
 
     private void seedSubjectMajorGrades(List<Subject> subjects) {
-        if (!subjectMajorGradeRepository.findAll().isEmpty()) return;
         String[][] majorGrades = {
                 {"软件工程", "2021"}, {"软件工程", "2022"}, {"软件工程", "2023"},
                 {"计算机科学与技术", "2021"}, {"计算机科学与技术", "2022"}, {"计算机科学与技术", "2023"},
                 {"数据科学与大数据", "2021"}, {"数据科学与大数据", "2022"},
                 {"人工智能", "2022"}, {"人工智能", "2023"}
         };
+        int added = 0;
         for (Subject subj : subjects) {
+            // 检查该科目是否已有映射，没有的话才添加
+            if (!subjectMajorGradeRepository.findBySubjectSubjectId(subj.getSubjectId()).isEmpty()) continue;
             for (String[] mg : majorGrades) {
                 SubjectMajorGrade smg = new SubjectMajorGrade();
                 smg.setSubject(subj);
                 smg.setMajor(mg[0]);
                 smg.setGrade(mg[1]);
                 subjectMajorGradeRepository.save(smg);
+                added++;
             }
         }
+        if (added > 0) log.info("新增了 {} 条科目-专业-年级映射", added);
     }
 
     private List<ExamRoom> seedExamRooms(int count) {
@@ -637,6 +720,56 @@ public class InitialDataInit implements CommandLineRunner {
             students.add(studentRepository.saveAndFlush(s));
         }
         return students;
+    }
+
+    /** 补填已有学生的 grade 字段（从 className 或学号中提取年级） */
+    private void fillStudentGrades() {
+        List<Student> all = studentRepository.findAll();
+        int updated = 0;
+        for (Student s : all) {
+            if (s.getGrade() != null && !s.getGrade().isEmpty()) continue;
+            String grade = null;
+            // 从班级名提取：软件2022级1班 → 2022
+            if (s.getClassName() != null) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{4})级").matcher(s.getClassName());
+                if (m.find()) grade = m.group(1);
+            }
+            // 从学号提取：S20220001 → 2022
+            if (grade == null && s.getPerson() != null && s.getPerson().getNum() != null) {
+                String num = s.getPerson().getNum();
+                if (num.length() >= 5) grade = num.substring(1, 5);
+            }
+            if (grade != null) {
+                s.setGrade(grade);
+                studentRepository.save(s);
+                updated++;
+            }
+        }
+        if (updated > 0) log.info("补填了 {} 名学生的年级字段", updated);
+    }
+
+    /** 每次启动都确保所有科目都有专业-年级映射 */
+    private void repairSubjectMajorGrades() {
+        List<Subject> subjects = subjectRepository.findAll();
+        String[][] majorGrades = {
+                {"软件工程", "2021"}, {"软件工程", "2022"}, {"软件工程", "2023"},
+                {"计算机科学与技术", "2021"}, {"计算机科学与技术", "2022"}, {"计算机科学与技术", "2023"},
+                {"数据科学与大数据", "2021"}, {"数据科学与大数据", "2022"},
+                {"人工智能", "2022"}, {"人工智能", "2023"}
+        };
+        int added = 0;
+        for (Subject subj : subjects) {
+            if (!subjectMajorGradeRepository.findBySubjectSubjectId(subj.getSubjectId()).isEmpty()) continue;
+            for (String[] mg : majorGrades) {
+                SubjectMajorGrade smg = new SubjectMajorGrade();
+                smg.setSubject(subj);
+                smg.setMajor(mg[0]);
+                smg.setGrade(mg[1]);
+                subjectMajorGradeRepository.save(smg);
+                added++;
+            }
+        }
+        if (added > 0) log.info("补填了 {} 条科目-专业-年级映射", added);
     }
 
     private List<Exam> seedExams(List<Subject> subjects, List<Person> teachers) {
