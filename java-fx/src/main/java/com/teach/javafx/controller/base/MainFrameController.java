@@ -548,12 +548,12 @@ public class MainFrameController {
         MessageDialog.showDialog("考试管理系统 v1.0\n\n" +
                 "开发单位：山东大学 软件学院\n" +
                 "开发团队：第二组\n" +
-                "开发时间：2024年春季学期\n\n" +
+                "开发时间：2026年第二学期\n\n" +
                 "技术栈：\n" +
                 "- 前端：JavaFX\n" +
                 "- 后端：Spring Boot\n" +
                 "- 数据库：MySQL\n\n" +
-                "© 2024 山东大学 软件学院 版权所有");
+                "© 2026 山东大学 软件学院 版权所有");
     }
     
     /**

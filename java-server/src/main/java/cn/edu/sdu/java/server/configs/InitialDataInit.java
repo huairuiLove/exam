@@ -501,7 +501,11 @@ public class InitialDataInit implements CommandLineRunner {
                 {"CS209", "编译原理", "3.0", "词法、语法与语义分析"},
                 {"CS210", "计算机组成", "3.5", "CPU 与存储体系结构"},
                 {"CS211", "离散数学", "3.0", "集合、图论与逻辑"},
-                {"CS212", "Python程序设计", "2.5", "数据分析与脚本开发"}
+                {"CS212", "Python程序设计", "2.5", "数据分析与脚本开发"},
+                {"CS213", "知识表示", "2.0", "本体、知识图谱与语义网络"},
+                {"CS214", "数据挖掘", "3.0", "关联规则、聚类与分类算法"},
+                {"CS215", "深度学习", "3.0", "CNN、RNN与Transformer架构"},
+                {"CS216", "自然语言处理", "2.5", "分词、句法分析与语义理解"},
         };
         List<Subject> subjects = new ArrayList<>();
         for (String[] d : defs) {
@@ -629,6 +633,7 @@ public class InitialDataInit implements CommandLineRunner {
             s.setPerson(p);
             s.setMajor(majors[clsIdx]);
             s.setClassName(classes[clsIdx]);
+            s.setGrade("2022");
             students.add(studentRepository.saveAndFlush(s));
         }
         return students;

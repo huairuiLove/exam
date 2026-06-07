@@ -2,7 +2,7 @@
 -- 考试管理系统 - 数据库初始化脚本
 -- 版本：1.0
 -- 作者：山东大学 软件学院 第七组
--- 日期：2024年
+-- 日期：2026年
 -- ============================================
 
 -- 1. 创建数据库（如果不存在）
@@ -89,7 +89,7 @@ CREATE TABLE student (
     person_id INT PRIMARY KEY COMMENT '人员ID',
     major VARCHAR(50) COMMENT '专业',
     class_name VARCHAR(50) COMMENT '班级',
-    enrollment_year VARCHAR(10) COMMENT '入学年份',
+    grade VARCHAR(10) COMMENT '年级',
     education VARCHAR(20) COMMENT '学历',
     FOREIGN KEY (person_id) REFERENCES person(person_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生表';
@@ -407,7 +407,7 @@ INSERT INTO person (num, name, gender, birthday, card, phone, email, dept) VALUE
 ('S2021005', '陈思思', '2', '2003-04-18', '370102200304180001', '13800000015', 'chen@example.com', '软件学院');
 
 -- 6.9 插入学生信息
-INSERT INTO student (person_id, major, class_name, enrollment_year, education) VALUES
+INSERT INTO student (person_id, major, class_name, grade, education) VALUES
 (4, '软件工程', '软件2021级1班', '2021', '本科'),
 (5, '软件工程', '软件2021级1班', '2021', '本科'),
 (6, '计算机科学与技术', '计算机2021级1班', '2021', '本科'),
@@ -452,9 +452,9 @@ INSERT INTO exam_room (room_name, location, capacity, status) VALUES
 
 -- 7.4 插入考试计划
 INSERT INTO exam (subject_id, name, exam_date, start_time, end_time, duration, total_score, pass_score, state, description, creator_id) VALUES
-(1, 'Java程序设计期末考试', '2024-06-15', '09:00', '11:00', 120, 100, 60, 0, '闭卷考试，允许带一张A4纸', 2),
-(2, '数据结构期中考试', '2024-05-20', '14:00', '15:30', 90, 100, 60, 0, '闭卷考试', 2),
-(3, '数据库原理期末考试', '2024-06-18', '09:00', '11:00', 120, 100, 60, 0, '闭卷考试', 3);
+(1, 'Java程序设计期末考试', '2026-06-15', '09:00', '11:00', 120, 100, 60, 0, '闭卷考试，允许带一张A4纸', 2),
+(2, '数据结构期中考试', '2026-05-20', '14:00', '15:30', 90, 100, 60, 0, '闭卷考试', 2),
+(3, '数据库原理期末考试', '2026-06-18', '09:00', '11:00', 120, 100, 60, 0, '闭卷考试', 3);
 
 -- 7.5 插入考试报名
 INSERT INTO exam_registration (exam_id, student_id, registration_time, status) VALUES

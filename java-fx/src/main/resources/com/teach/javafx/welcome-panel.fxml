@@ -185,7 +185,7 @@
                             </HBox>
                             <HBox spacing="10">
                                 <Label text="开发时间：" styleClass="info-label"/>
-                                <Label text="2024年春季学期" styleClass="info-value"/>
+                                <Label text="2026年第二学期" styleClass="info-value"/>
                             </HBox>
                         </VBox>
                     </HBox>

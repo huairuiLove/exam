@@ -89,7 +89,7 @@
                     <!-- 当前时间 -->
                     <HBox alignment="CENTER" spacing="8">
                         <Label text="🕐" styleClass="icon-label"/>
-                        <Label fx:id="currentTimeLabel" text="2024-01-01 00:00:00" styleClass="time-label"/>
+                        <Label fx:id="currentTimeLabel" text="2026-01-01 00:00:00" styleClass="time-label"/>
                     </HBox>
                     
                     <!-- 消息通知 -->
@@ -127,7 +127,7 @@
                 <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="divider"/>
                 <Label text="🏢 山东大学 软件学院" styleClass="info-text"/>
                 <Label text="👥 第二组成员" styleClass="info-text"/>
-                <Label text="📅 2024年春季学期" styleClass="info-text"/>
+                <Label text="📅 2026年第二学期" styleClass="info-text"/>
                 <Label text="━━━━━━━━━━━━━━━━━━━━" styleClass="divider"/>
             </VBox>
         </VBox>
@@ -174,7 +174,7 @@
                 <Pane HBox.hgrow="ALWAYS"/>
                 
                 <!-- 版本信息 -->
-                <Label text="考试管理系统 v1.0 | 2024 Edition" styleClass="version-label">
+                <Label text="考试管理系统 v1.0 | 2026 Edition" styleClass="version-label">
                     <font><Font size="11"/></font>
                 </Label>
                 

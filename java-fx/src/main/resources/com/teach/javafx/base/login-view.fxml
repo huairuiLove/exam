@@ -72,24 +72,30 @@
                         <PasswordField fx:id="passwordField" styleClass="login-text-field" promptText="请输入密码" maxWidth="320"/>
                     </VBox>
                     
-                    <!-- 记住我选项 -->
-                    <HBox spacing="20" alignment="CENTER_LEFT" prefWidth="320">
-                        <CheckBox fx:id="rememberMeCheckBox" text="记住我" styleClass="login-checkbox"/>
-                        <Pane HBox.hgrow="ALWAYS"/>
-                        <Hyperlink text="忘记密码？" styleClass="login-hyperlink"/>
-                    </HBox>
-                    
                     <!-- 登录按钮 -->
                     <Button text="登 录" styleClass="login-button" onAction="#onLoginButtonClick" prefWidth="320" prefHeight="45">
                         <font><Font size="18"/></font>
                     </Button>
+
+                    <!-- 角色快捷切换 -->
+                    <Label text="直接登录 = 管理员 · 或点击下方切换角色" styleClass="login-tip">
+                        <font><Font size="11"/></font>
+                    </Label>
+                    <HBox spacing="10" alignment="CENTER" prefWidth="320">
+                        <Button text="切换教师" onAction="#onTeacherLoginButtonClick" prefWidth="150" styleClass="login-role-btn">
+                            <font><Font size="13"/></font>
+                        </Button>
+                        <Button text="切换学生" onAction="#onStudentLoginButtonClick" prefWidth="150" styleClass="login-role-btn">
+                            <font><Font size="13"/></font>
+                        </Button>
+                    </HBox>
                     
                     <!-- 提示信息 -->
                     <VBox alignment="CENTER" spacing="5">
-                        <Label text="提示：初始账号为admin，密码为123456" styleClass="login-tip">
+                        <Label text="所有账户默认密码均为 123456" styleClass="login-tip">
                             <font><Font size="11"/></font>
                         </Label>
-                        <Label text="教师账号teacher，密码123456 | 学生账号student，密码123456" styleClass="login-tip">
+                        <Label text="admin(管理员) | T003/T004(教师) | S20220001/S20220002(学生)" styleClass="login-tip">
                             <font><Font size="11"/></font>
                         </Label>
                     </VBox>
